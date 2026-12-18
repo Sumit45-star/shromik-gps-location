@@ -3,7 +3,20 @@
 UI/design was NOT changed. All fixes are functional and reuse the existing
 layout, colours and component styles.
 
-## Latest: option-based profiles + Bangladesh phone validation (2026-12-18)
+## Latest: in-app messaging (2026-12-18)
+- A chat thread opens as soon as a booking is sent — customer <-> worker
+  for direct bookings, customer <-> agent (labelled "on behalf of the
+  worker") for agent-assisted bookings, so phoneless workers are reached
+  through their agent. No booking means no chat.
+- Real-time delivery via Socket.IO (JWT-authenticated, participant-checked
+  on join/send/read) with REST fallback: conversation list, history,
+  send, mark-read, unread count. Unread badge in the dashboard.
+- Booking status changes post system messages rendered in the viewer's
+  language. Admins cannot read chats. Phone numbers stay hidden.
+- Fixed: a new worker's first profile load could fail against the 2dsphere
+  index because an empty locationPoint subdocument was created.
+
+## Option-based profiles + Bangladesh phone validation (2026-12-18)
 - Phone fields show a fixed +880 prefix and accept only the 11-digit local
   mobile number (01XXXXXXXXX). The server validates and normalizes the same
   way (+880/880 input is stored in the existing local form); foreign or

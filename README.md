@@ -89,6 +89,15 @@ This setting applies only to that PowerShell session.
 - Place-name lookup uses OpenStreetMap Nominatim from the backend; it needs outbound internet access and is subject to the provider's usage policy.
 - Browser GPS requires user permission and a secure context (HTTPS, or localhost during development). Manual area search remains available when GPS is denied.
 
+## In-app messaging
+
+Sending a booking opens a chat thread in the dashboard: customer and worker
+talk directly for direct bookings, and customer and agent talk (labelled as
+on behalf of the worker) for agent-assisted bookings. Messages are stored in
+MongoDB, delivered in real time with Socket.IO, and booking status changes
+appear as system messages. Only the two participants can read or send;
+admins cannot read chats, and phone numbers stay hidden.
+
 ## Agents and workers without phones
 
 Many workers have no phone/smartphone, so an **agent** (a trusted local

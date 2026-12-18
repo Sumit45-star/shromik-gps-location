@@ -3,6 +3,7 @@ const Agent = require('../models/Agent')
 const Booking = require('../models/Booking')
 const Worker = require('../models/Worker')
 const { canTransitionBooking } = require('../services/bookingPolicy')
+const { postSystemMessage, seedBookingMessage } = require('../services/chatService')
 
 const bookingDetails = [
   { path: 'customer', select: 'name' },
@@ -66,6 +67,10 @@ const createBooking = async (req, res) => {
       message: message.trim(),
       statusHistory: [{ status: 'PENDING', changedBy: req.user._id }],
     })
+    // Chat opens with the booking: system note first, then the customer's
+    // booking message as the first chat message.
+    await postSystemMessage(booking, 'PENDING', req.user._id)
+    await seedBookingMessage(booking, req.user._id, message)
     return res.status(201).json({ success: true, booking })
   } catch (error) {
     console.error('Booking create error:', error.message)
@@ -175,6 +180,7 @@ const updateBookingStatus = async (req, res) => {
     if (!updated) {
       return res.status(409).json({ success: false, message: 'Booking changed concurrently; reload and retry' })
     }
+    await postSystemMessage(updated, status, req.user._id)
     return res.status(200).json({ success: true, booking: updated })
   } catch (error) {
     console.error('Booking status update error:', error.message)

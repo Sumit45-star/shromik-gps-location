@@ -1,5 +1,7 @@
 const API_BASE_URL = `${(import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')}`
 const TOKEN_KEY = 'shromik.accessToken'
+// Socket.IO connects to the API origin (the /api suffix is REST-only).
+export const SOCKET_URL = API_BASE_URL.replace(/\/api$/, '')
 
 export const getAccessToken = () => window.localStorage.getItem(TOKEN_KEY)
 export const setAccessToken = (token) => window.localStorage.setItem(TOKEN_KEY, token)
@@ -83,6 +85,22 @@ export const api = {
   },
   reviews: {
     create: (body) => request('/reviews', { method: 'POST', body }),
+  },
+  messages: {
+    conversations: () => request('/messages/conversations'),
+    unreadCount: () => request('/messages/unread-count'),
+    history: (bookingId) =>
+      request(`/messages/conversations/${encodeURIComponent(bookingId)}/messages`),
+    send: (bookingId, body) =>
+      request(`/messages/conversations/${encodeURIComponent(bookingId)}/messages`, {
+        method: 'POST',
+        body: { body },
+      }),
+    markRead: (bookingId) =>
+      request(`/messages/conversations/${encodeURIComponent(bookingId)}/read`, {
+        method: 'POST',
+        body: {},
+      }),
   },
   agent: {
     profile: () => request('/agents/profile'),

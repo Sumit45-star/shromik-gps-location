@@ -1,4 +1,5 @@
 
+const http = require('http')
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
@@ -13,7 +14,9 @@ const workerRoutes = require('./routes/workerRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const adminRoutes = require('./routes/adminRoutes');
-const catalogRoutes = require('./routes/catalogRoutes');
+const catalogRoutes = require('./routes/catalogRoutes')
+const chatRoutes = require('./routes/chatRoutes')
+const { attachChatSocket } = require('./realtime/chatSocket');
 const { securityHeaders, noSqlGuard } = require('./middleware/security');
 
 const app = express();
@@ -76,6 +79,7 @@ app.use('/api/workers', workerRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/messages', chatRoutes)
 app.use('/api', catalogRoutes);
 
 // Root Route
@@ -142,7 +146,9 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    const server = app.listen(PORT, () => {
+    const server = http.createServer(app)
+    attachChatSocket(server, allowedOrigins)
+    server.listen(PORT, () => {
       console.log(`Shromik server running on port ${PORT}`);
       console.log('MongoDB connection established');
     });
@@ -163,4 +169,6 @@ if (require.main === module) {
   startServer();
 }
 
-module.exports = app;
+module.exports = app
+module.exports.attachChatSocket = attachChatSocket
+module.exports.allowedOrigins = allowedOrigins;

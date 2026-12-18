@@ -5,6 +5,7 @@ import { AREAS, canonicalAreaName } from './areas'
 import { PROFESSIONS, SKILLS, normalizeProfession, normalizeSkill } from './catalog'
 import { isValidBdPhone } from './phone'
 import { ChipMultiSelect, OptionSelect, PhoneField } from './OptionFields'
+import ChatPanel from './ChatPanel'
 
 const professionOptions = PROFESSIONS.map((item) => ({ value: item.en, bn: item.bn, en: item.en }))
 const skillOptions = SKILLS.map((item) => ({ value: item.en, bn: item.bn, en: item.en }))
@@ -247,6 +248,7 @@ export default function Dashboard({ user, onClose }) {
   const [reviews, setReviews] = useState([])
   const [reviewDrafts, setReviewDrafts] = useState({})
   const [reviewedBookingIds, setReviewedBookingIds] = useState([])
+  const [unreadMessages, setUnreadMessages] = useState(0)
   const [workerProfile, setWorkerProfile] = useState(null)
   const [profileForm, setProfileForm] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '', category: '', professions: [], skills: [], expectedWage: '0', workingAreas: [], address: '', availability: 'AVAILABLE', bio: '', experienceYears: '0', profileImage: '' })
   const [profileSaving, setProfileSaving] = useState(false)
@@ -527,7 +529,7 @@ export default function Dashboard({ user, onClose }) {
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold tracking-[2px] text-[#07865e]">{c.platform}</p>
-            <h1 className="mt-2 text-2xl font-extrabold text-slate-900 md:text-3xl">{title}</h1>
+            <h1 className="mt-2 text-2xl font-extrabold text-slate-900 md:text-3xl">{title}{!isAdmin && unreadMessages > 0 && <span className="ml-3 align-middle rounded-full bg-[#07865e] px-2.5 py-1 text-xs font-bold text-white">{formatNumber(unreadMessages, language)}</span>}</h1>
             <p className="mt-1 text-sm text-slate-500">{c.welcome}, {user?.name || c.user}</p>
           </div>
           <div className="flex gap-2">
@@ -754,6 +756,9 @@ export default function Dashboard({ user, onClose }) {
                 </form>
               </Panel>
             </div>}
+            <div className="mb-7">
+              <ChatPanel user={user} onUnreadChange={setUnreadMessages} />
+            </div>
             <Panel title={isWorker ? c.jobRequests : isAgent ? c.managedRequests : c.myBookings}>
               <div className="space-y-4">
                 {bookings.map(booking => {

@@ -1,5 +1,13 @@
 const mongoose = require('mongoose')
 
+const geoPointSchema = new mongoose.Schema(
+  {
+    type: { type: String, enum: ['Point'], default: 'Point' },
+    coordinates: { type: [Number], default: undefined },
+  },
+  { _id: false }
+)
+
 const workerSchema = new mongoose.Schema(
   {
     // Optional: workers without a phone/smartphone have no account. An
@@ -86,10 +94,9 @@ const workerSchema = new mongoose.Schema(
       default: '',
     },
     // GeoJSON coordinates are stored as [longitude, latitude].
-    locationPoint: {
-      type: { type: String, enum: ['Point'] },
-      coordinates: [Number],
-    },
+    // Absent until GPS is shared; an empty subdocument would break the
+    // 2dsphere index on first profile creation.
+    locationPoint: { type: geoPointSchema, default: undefined },
     // GPS is only shared while the worker keeps this enabled.
     locationSharingEnabled: {
       type: Boolean,
