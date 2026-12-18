@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "Shromik API",
+    "description": "Core authentication, worker discovery, booking, and review endpoints. See docs/API.md for role requirements and all routes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example Customer\",\n  \"phone\": \"01700000000\",\n  \"password\": \"replace-with-a-strong-password\",\n  \"role\": \"CUSTOMER\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('accessToken', pm.response.json().token)",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"01700000000\",\n  \"password\": \"replace-with-a-strong-password\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workers",
+      "item": [
+        {
+          "name": "Search workers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workers?location={{location}}&minWage={{minWage}}&maxWage={{maxWage}}&availability=AVAILABLE&page=1&limit=12&sort=rating-desc"
+          }
+        },
+        {
+          "name": "My worker profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workers/me/profile"
+          }
+        },
+        {
+          "name": "Save worker profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Electrician\",\n  \"profession\": \"Electrical wiring\",\n  \"skills\": [\"Wiring\"],\n  \"expectedWage\": 700,\n  \"workingAreas\": [\"Agrabad\"],\n  \"availability\": \"AVAILABLE\"\n}"
+            },
+            "url": "{{baseUrl}}/workers/me/profile"
+          }
+        },
+        {
+          "name": "Geocode a Chattogram area",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workers/geocode?q=Panchlaish"
+          },
+          "response": []
+        },
+        {
+          "name": "Nearby worker search (GPS)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workers?latitude=22.3569&longitude=91.7832&page=1&limit=12"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bookings and reviews",
+      "item": [
+        {
+          "name": "Request worker",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workerId\": \"{{workerId}}\",\n  \"hiringMethod\": \"DIRECT\",\n  \"message\": \"Please contact me about this work.\"\n}"
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "My bookings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bookings/mine"
+          }
+        },
+        {
+          "name": "Update booking status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}"
+            },
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/status"
+          }
+        },
+        {
+          "name": "Submit review after completion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"rating\": 5,\n  \"comment\": \"Work completed as agreed.\"\n}"
+            },
+            "url": "{{baseUrl}}/reviews"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "workerId",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    },
+    {
+      "key": "location",
+      "value": "Agrabad"
+    },
+    {
+      "key": "minWage",
+      "value": "300"
+    },
+    {
+      "key": "maxWage",
+      "value": "1500"
+    }
+  ]
+}
