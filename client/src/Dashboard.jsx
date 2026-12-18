@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { useAuth } from './AuthContext'
-import { matchArea, suggestAreas } from './areas'
+import { AREAS, canonicalAreaName } from './areas'
+import { PROFESSIONS, SKILLS, normalizeProfession, normalizeSkill } from './catalog'
+import { isValidBdPhone } from './phone'
+import { ChipMultiSelect, OptionSelect, PhoneField } from './OptionFields'
+
+const professionOptions = PROFESSIONS.map((item) => ({ value: item.en, bn: item.bn, en: item.en }))
+const skillOptions = SKILLS.map((item) => ({ value: item.en, bn: item.bn, en: item.en }))
+const areaOptions = AREAS.map((item) => ({ value: item.bn, bn: item.bn, en: item.en }))
+const canonicalList = (values, normalizeOne) => [...new Set((values || []).map(normalizeOne).filter(Boolean))]
 import { useLanguage } from './LanguageContext'
 import { areaName, formatNumber, professionName, roleName, translateError } from './translations'
 
@@ -35,10 +43,15 @@ const copy = {
     gpsDetecting: 'শনাক্ত করা হচ্ছে…', gpsUpdate: 'জিপিএস অবস্থান হালনাগাদ করুন', gpsTurnOn: 'জিপিএস শেয়ারিং চালু করুন',
     gpsTurnOff: 'জিপিএস শেয়ারিং বন্ধ করুন', gpsLastUpdate: 'সর্বশেষ জিপিএস হালনাগাদ',
     fullName: 'পুরো নাম', phone: 'ফোন নম্বর', email: 'ইমেইল ঠিকানা', category: 'কাজের ধরন',
-    profession: 'পেশা / সেবা', expectedWage: 'প্রত্যাশিত দৈনিক মজুরি (৳)', skills: 'দক্ষতা (কমা দিয়ে আলাদা করুন)',
-    workingAreas: 'কাজের এলাকা (কমা দিয়ে আলাদা করুন)', experience: 'অভিজ্ঞতা (বছর)',
+    profession: 'পেশা / সেবা', expectedWage: 'প্রত্যাশিত দৈনিক মজুরি (৳)', skills: 'দক্ষতা',
+    workingAreas: 'কাজের এলাকা', selectOption: 'তালিকা থেকে বেছে নিন',
+    chooseMultiple: 'একাধিক বেছে নিতে পারবেন। শুধু তালিকার অপশনই দেওয়া যাবে।',
+    phoneHelp: 'শুধু বাংলাদেশের ১১ ডিজিটের মোবাইল নম্বর দিন।',
+    invalidPhone: 'সঠিক ১১ ডিজিটের বাংলাদেশি মোবাইল নম্বর দিন।',
+    chooseWorkType: 'কাজের ধরন বেছে নিন।', chooseProfession: 'অন্তত একটি পেশা / সেবা বেছে নিন।',
+    chooseArea: 'অন্তত একটি কাজের এলাকা বেছে নিন।', experience: 'অভিজ্ঞতা (বছর)',
     address: 'আপনার ঠিকানা', addressPlaceholder: 'বাসা, সড়ক, এলাকা — যেমন: বাসা ৫, সড়ক ২, পাঁচলাইশ',
-    matchedArea: 'মিলে যাওয়া এলাকা', addressHelp: 'এলাকার নাম লিখতে শুরু করুন — বানান ভুল হলেও আমরা নিজে থেকে মিলিয়ে নেব।',
+    matchedArea: 'মিলে যাওয়া এলাকা', addressHelp: 'বিস্তারিত ঠিকানা গোপন থাকবে। গ্রাহক খোঁজার জন্য উপরের কাজের এলাকাই ব্যবহার হবে।',
     availability: 'কাজের অবস্থা', aboutYou: 'নিজের সম্পর্কে',
     aboutPlaceholder: 'আপনার অভিজ্ঞতা ও কাজ সম্পর্কে গ্রাহকদের জানান…',
     privacyNote: 'আপনার ফোন ও ইমেইল গোপন থাকবে। গ্রাহকরা আপনার নাম, ছবি ও কাজের তথ্য দেখতে পাবেন।',
@@ -116,10 +129,15 @@ const copy = {
     gpsDetecting: 'Detecting…', gpsUpdate: 'Update GPS location', gpsTurnOn: 'Turn on GPS sharing',
     gpsTurnOff: 'Turn off GPS sharing', gpsLastUpdate: 'Last GPS update',
     fullName: 'Full name', phone: 'Phone number', email: 'Email address', category: 'Work category',
-    profession: 'Profession / service', expectedWage: 'Expected daily wage (৳)', skills: 'Skills (comma separated)',
-    workingAreas: 'Working areas (comma separated)', experience: 'Experience (years)',
+    profession: 'Profession / service', expectedWage: 'Expected daily wage (৳)', skills: 'Skills',
+    workingAreas: 'Working areas', selectOption: 'Choose from the list',
+    chooseMultiple: 'You can choose more than one. Only options from the list can be given.',
+    phoneHelp: 'Enter an 11-digit Bangladesh mobile number only.',
+    invalidPhone: 'Enter a valid 11-digit Bangladesh mobile number.',
+    chooseWorkType: 'Choose a work type.', chooseProfession: 'Choose at least one profession / service.',
+    chooseArea: 'Choose at least one working area.', experience: 'Experience (years)',
     address: 'Your address', addressPlaceholder: 'House, road, area — e.g. House 5, Road 2, Panchlaish',
-    matchedArea: 'Matched area', addressHelp: 'Start typing your area — spelling mistakes are okay, we will match it automatically.',
+    matchedArea: 'Matched area', addressHelp: 'Your detailed address stays private. Customers search by the working areas chosen above.',
     availability: 'Availability', aboutYou: 'About you',
     aboutPlaceholder: 'Tell customers about your experience and the work you do…',
     privacyNote: 'Your phone and email stay private. Customers can see your name, photo and work details.',
@@ -230,12 +248,12 @@ export default function Dashboard({ user, onClose }) {
   const [reviewDrafts, setReviewDrafts] = useState({})
   const [reviewedBookingIds, setReviewedBookingIds] = useState([])
   const [workerProfile, setWorkerProfile] = useState(null)
-  const [profileForm, setProfileForm] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '', category: '', profession: '', skills: '', expectedWage: '0', workingAreas: '', address: '', availability: 'AVAILABLE', bio: '', experienceYears: '0', profileImage: '' })
+  const [profileForm, setProfileForm] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '', category: '', professions: [], skills: [], expectedWage: '0', workingAreas: [], address: '', availability: 'AVAILABLE', bio: '', experienceYears: '0', profileImage: '' })
   const [profileSaving, setProfileSaving] = useState(false)
   const [agentProfile, setAgentProfile] = useState(null)
   const [agentWorkers, setAgentWorkers] = useState([])
   const [agentProfileForm, setAgentProfileForm] = useState({ area: '', organizationName: '', address: '' })
-  const emptyWorkerForm = { displayName: '', contactPhone: '', category: '', profession: '', skills: '', expectedWage: '0', workingAreas: '', address: '', experienceYears: '0', availability: 'AVAILABLE', bio: '', consent: false }
+  const emptyWorkerForm = { displayName: '', contactPhone: '', category: '', professions: [], skills: [], expectedWage: '0', workingAreas: [], address: '', experienceYears: '0', availability: 'AVAILABLE', bio: '', consent: false }
   const [newWorkerForm, setNewWorkerForm] = useState(emptyWorkerForm)
   const [addingWorker, setAddingWorker] = useState(false)
   const [workerCoordinates, setWorkerCoordinates] = useState(null)
@@ -301,9 +319,10 @@ export default function Dashboard({ user, onClose }) {
     if (!isWorker || !workerProfile) return
     setProfileForm({
       name: user?.name || '', email: user?.email || '', phone: user?.phone || '',
-      category: workerProfile.category || '', profession: workerProfile.profession || '',
-      skills: (workerProfile.skills || []).join(', '), expectedWage: String(workerProfile.expectedWage ?? 0),
-      workingAreas: (workerProfile.workingAreas || []).join(', '), address: workerProfile.address || '', availability: workerProfile.availability || 'AVAILABLE',
+      category: normalizeProfession(workerProfile.category) || '',
+      professions: canonicalList(workerProfile.professions?.length ? workerProfile.professions : [workerProfile.profession], normalizeProfession),
+      skills: canonicalList(workerProfile.skills, normalizeSkill), expectedWage: String(workerProfile.expectedWage ?? 0),
+      workingAreas: canonicalList(workerProfile.workingAreas, canonicalAreaName), address: workerProfile.address || '', availability: workerProfile.availability || 'AVAILABLE',
       bio: workerProfile.bio || '', experienceYears: String(workerProfile.experienceYears ?? 0),
       profileImage: workerProfile.profileImage || '',
     })
@@ -315,16 +334,20 @@ export default function Dashboard({ user, onClose }) {
 
   const saveWorkerProfile = async (event) => {
     event.preventDefault()
+    if (!isValidBdPhone(profileForm.phone)) { setError(c.invalidPhone); return }
+    if (!profileForm.category) { setError(c.chooseWorkType); return }
+    if (!profileForm.professions.length) { setError(c.chooseProfession); return }
+    if (!profileForm.workingAreas.length) { setError(c.chooseArea); return }
     setProfileSaving(true)
     setError('')
     setNotice('')
     try {
       await updateProfile({ name: profileForm.name, email: profileForm.email, phone: profileForm.phone })
       const result = await api.workers.updateProfile({
-        category: profileForm.category || 'General', profession: profileForm.profession || 'Worker',
-        skills: profileForm.skills.split(',').map(value => value.trim()).filter(Boolean),
+        category: profileForm.category, professions: profileForm.professions,
+        skills: profileForm.skills,
         expectedWage: Number(profileForm.expectedWage || 0),
-        workingAreas: profileForm.workingAreas.split(',').map(value => value.trim()).filter(Boolean),
+        workingAreas: profileForm.workingAreas,
         address: profileForm.address,
         locationPoint: workerCoordinates ? { type: 'Point', coordinates: [workerCoordinates.longitude, workerCoordinates.latitude] } : null,
         availability: profileForm.availability, bio: profileForm.bio,
@@ -462,6 +485,10 @@ export default function Dashboard({ user, onClose }) {
 
   const submitNewWorker = async (event) => {
     event.preventDefault()
+    if (newWorkerForm.contactPhone && !isValidBdPhone(newWorkerForm.contactPhone)) { setError(c.invalidPhone); return }
+    if (!newWorkerForm.category) { setError(c.chooseWorkType); return }
+    if (!newWorkerForm.professions.length) { setError(c.chooseProfession); return }
+    if (!newWorkerForm.workingAreas.length) { setError(c.chooseArea); return }
     setAddingWorker(true)
     setError('')
     setNotice('')
@@ -469,11 +496,11 @@ export default function Dashboard({ user, onClose }) {
       await api.agent.createWorker({
         displayName: newWorkerForm.displayName,
         contactPhone: newWorkerForm.contactPhone || undefined,
-        category: newWorkerForm.category || undefined,
-        profession: newWorkerForm.profession || undefined,
-        skills: newWorkerForm.skills.split(',').map(value => value.trim()).filter(Boolean),
+        category: newWorkerForm.category,
+        professions: newWorkerForm.professions,
+        skills: newWorkerForm.skills,
         expectedWage: Number(newWorkerForm.expectedWage || 0),
-        workingAreas: newWorkerForm.workingAreas.split(',').map(value => value.trim()).filter(Boolean),
+        workingAreas: newWorkerForm.workingAreas,
         address: newWorkerForm.address,
         experienceYears: Number(newWorkerForm.experienceYears || 0),
         availability: newWorkerForm.availability,
@@ -613,7 +640,7 @@ export default function Dashboard({ user, onClose }) {
                 <Panel title={c.agentProfileTitle} action={agentProfile ? <span className={`rounded-full px-3 py-1 text-xs font-bold ${agentProfile.isApproved && agentProfile.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>{agentProfile.isApproved ? c.approved : c.pendingRequests}</span> : undefined}>
                   {!agentProfile ? (
                     <form onSubmit={submitAgentProfile} className="grid gap-4 md:grid-cols-2">
-                      <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.agentArea}</span><input required maxLength="120" value={agentProfileForm.area} onChange={event => changeAgentProfileField('area', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
+                      <OptionSelect label={c.agentArea} options={areaOptions} value={agentProfileForm.area} onChange={(value) => changeAgentProfileField('area', value)} language={language} placeholder={c.selectOption} required />
                       <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.organizationName}</span><input maxLength="120" value={agentProfileForm.organizationName} onChange={event => changeAgentProfileField('organizationName', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
                       <label className="block md:col-span-2"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.agentAddress}</span><input maxLength="300" value={agentProfileForm.address} onChange={event => changeAgentProfileField('address', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
                       <div className="md:col-span-2"><button type="submit" className="rounded-xl bg-[#07865e] px-5 py-3 text-sm font-bold text-white hover:bg-[#066c4d]">{c.createAgentProfile}</button></div>
@@ -632,15 +659,17 @@ export default function Dashboard({ user, onClose }) {
                     <p className="mb-5 text-sm text-slate-500">{c.addWorkerHelp}</p>
                     <form onSubmit={submitNewWorker} className="space-y-6">
                       <div className="grid gap-4 md:grid-cols-2">
-                        {[['displayName', c.workerName, 'text', true], ['contactPhone', c.contactPhone, 'tel', false], ['category', c.category, 'text', true], ['profession', c.profession, 'text', true], ['expectedWage', c.expectedWage, 'number', true], ['skills', c.skills, 'text', false], ['workingAreas', c.workingAreas, 'text', false], ['experienceYears', c.experience, 'number', false]].map(([field, label, type, required]) => <label key={field} className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{label}</span><input required={required} type={type} min={type === 'number' ? '0' : undefined} max={field === 'experienceYears' ? '60' : undefined} maxLength={field === 'displayName' ? '100' : field === 'contactPhone' ? '32' : undefined} value={newWorkerForm[field]} onChange={event => changeNewWorkerField(field, event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>)}
+                        <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.workerName}</span><input required maxLength="100" value={newWorkerForm.displayName} onChange={event => changeNewWorkerField('displayName', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
+                        <PhoneField label={c.contactPhone} value={newWorkerForm.contactPhone} onChange={(value) => changeNewWorkerField('contactPhone', value)} help={c.phoneHelp} />
+                        <OptionSelect label={c.category} options={professionOptions} value={newWorkerForm.category} onChange={(value) => changeNewWorkerField('category', value)} language={language} placeholder={c.selectOption} required />
+                        <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.expectedWage}</span><input required type="number" min="0" value={newWorkerForm.expectedWage} onChange={event => changeNewWorkerField('expectedWage', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
+                        <ChipMultiSelect label={c.profession} options={professionOptions} value={newWorkerForm.professions} onChange={(value) => changeNewWorkerField('professions', value)} language={language} help={c.chooseMultiple} />
+                        <ChipMultiSelect label={c.skills} options={skillOptions} value={newWorkerForm.skills} onChange={(value) => changeNewWorkerField('skills', value)} language={language} help={c.chooseMultiple} />
+                        <ChipMultiSelect label={c.workingAreas} options={areaOptions} value={newWorkerForm.workingAreas} onChange={(value) => changeNewWorkerField('workingAreas', value)} language={language} help={c.chooseMultiple} />
+                        <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.experience}</span><input type="number" min="0" max="60" value={newWorkerForm.experienceYears} onChange={event => changeNewWorkerField('experienceYears', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
                         <label className="block md:col-span-2"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.workerAddress}</span>
-                          <input list="agent-worker-area-options" value={newWorkerForm.address} onChange={event => changeNewWorkerField('address', event.target.value)} placeholder={c.addressPlaceholder} maxLength="300" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
-                          <datalist id="agent-worker-area-options">
-                            {suggestAreas(newWorkerForm.address || newWorkerForm.workingAreas).map(area => { const label = language === 'bn' ? area.bn : area.en; return <option key={label} value={label} /> })}
-                          </datalist>
-                          {(() => { const matched = matchArea(newWorkerForm.address || newWorkerForm.workingAreas); return matched
-                            ? <span className="mt-1 block text-xs font-semibold text-[#07865e]">{c.matchedArea}: {language === 'bn' ? matched.bn : matched.en}</span>
-                            : <span className="mt-1 block text-xs text-slate-400">{c.addressHelp}</span> })()}
+                          <input value={newWorkerForm.address} onChange={event => changeNewWorkerField('address', event.target.value)} placeholder={c.addressPlaceholder} maxLength="300" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+                          <span className="mt-1 block text-xs text-slate-400">{c.addressHelp}</span>
                         </label>
                         <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.availability}</span><select value={newWorkerForm.availability} onChange={event => changeNewWorkerField('availability', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"><option value="AVAILABLE">{t('available')}</option><option value="BUSY">{t('busy')}</option><option value="UNAVAILABLE">{t('unavailable')}</option></select></label>
                       </div>
@@ -702,15 +731,18 @@ export default function Dashboard({ user, onClose }) {
                     {workerProfile?.locationUpdatedAt && <p className="mt-1 text-xs text-slate-400">{c.gpsLastUpdate}: {dateTimeText(workerProfile.locationUpdatedAt)}</p>}
                   </div>
                   <div className="grid gap-4 md:grid-cols-2">
-                    {[['name',c.fullName],['phone',c.phone],['email',c.email],['category',c.category],['profession',c.profession],['expectedWage',c.expectedWage],['skills',c.skills],['workingAreas',c.workingAreas],['experienceYears',c.experience]].map(([field,label]) => <label key={field} className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{label}</span><input required={!['email','skills','workingAreas','experienceYears'].includes(field)} type={field === 'email' ? 'email' : field === 'expectedWage' || field === 'experienceYears' ? 'number' : 'text'} min={field === 'expectedWage' || field === 'experienceYears' ? '0' : undefined} max={field === 'experienceYears' ? '60' : undefined} value={profileForm[field]} onChange={event => changeProfileField(field, event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>)}
+                    <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.fullName}</span><input required value={profileForm.name} onChange={event => changeProfileField('name', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
+                    <PhoneField label={c.phone} value={profileForm.phone} onChange={(value) => changeProfileField('phone', value)} help={c.phoneHelp} required />
+                    <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.email}</span><input type="email" value={profileForm.email} onChange={event => changeProfileField('email', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
+                    <OptionSelect label={c.category} options={professionOptions} value={profileForm.category} onChange={(value) => changeProfileField('category', value)} language={language} placeholder={c.selectOption} required />
+                    <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.expectedWage}</span><input required type="number" min="0" value={profileForm.expectedWage} onChange={event => changeProfileField('expectedWage', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
+                    <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.experience}</span><input type="number" min="0" max="60" value={profileForm.experienceYears} onChange={event => changeProfileField('experienceYears', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
+                    <ChipMultiSelect label={c.profession} options={professionOptions} value={profileForm.professions} onChange={(value) => changeProfileField('professions', value)} language={language} help={c.chooseMultiple} />
+                    <ChipMultiSelect label={c.skills} options={skillOptions} value={profileForm.skills} onChange={(value) => changeProfileField('skills', value)} language={language} help={c.chooseMultiple} />
+                    <ChipMultiSelect label={c.workingAreas} options={areaOptions} value={profileForm.workingAreas} onChange={(value) => changeProfileField('workingAreas', value)} language={language} help={c.chooseMultiple} />
                     <label className="block md:col-span-2"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.address}</span>
-                      <input list="worker-area-options" value={profileForm.address} onChange={event => changeProfileField('address', event.target.value)} placeholder={c.addressPlaceholder} maxLength="300" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
-                      <datalist id="worker-area-options">
-                        {suggestAreas(profileForm.address || profileForm.workingAreas).map(area => { const label = language === 'bn' ? area.bn : area.en; return <option key={label} value={label} /> })}
-                      </datalist>
-                      {(() => { const matched = matchArea(profileForm.address || profileForm.workingAreas); return matched
-                        ? <span className="mt-1 block text-xs font-semibold text-[#07865e]">{c.matchedArea}: {language === 'bn' ? matched.bn : matched.en}</span>
-                        : <span className="mt-1 block text-xs text-slate-400">{c.addressHelp}</span> })()}
+                      <input value={profileForm.address} onChange={event => changeProfileField('address', event.target.value)} placeholder={c.addressPlaceholder} maxLength="300" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+                      <span className="mt-1 block text-xs text-slate-400">{c.addressHelp}</span>
                     </label>
                     <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.availability}</span><select value={profileForm.availability} onChange={event => changeProfileField('availability', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"><option value="AVAILABLE">{t('available')}</option><option value="BUSY">{t('busy')}</option><option value="UNAVAILABLE">{t('unavailable')}</option></select></label>
                   </div>

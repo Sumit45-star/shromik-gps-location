@@ -7,7 +7,10 @@ import Footer from './components/Footer'
 import InfoPage from './pages/InfoPage'
 import { useAuth } from './AuthContext'
 import { useLanguage } from './LanguageContext'
-import { areaName, areas, categories, categoryName, formatNumber, professionName, skillName, translateError } from './translations'
+import { areaName, categories, categoryName, formatNumber, professionName, skillName, translateError } from './translations'
+import { AREAS } from './areas'
+import { isValidBdPhone } from './phone'
+import { PhoneField } from './OptionFields'
 
 // Optional Cloudflare Turnstile captcha: only shown when the site key is
 // configured at build time; without it the auth form is unchanged.
@@ -22,7 +25,7 @@ const demoWorkers = [
 
 function App() {
   const [search, setSearch] = useState('')
-  const [selectedArea, setSelectedArea] = useState('')
+  const [selectedAreas, setSelectedAreas] = useState([])
   const [locationCoordinates, setLocationCoordinates] = useState(null)
   const [locationBusy, setLocationBusy] = useState(false)
   const [locationMessage, setLocationMessage] = useState('')
@@ -33,7 +36,6 @@ function App() {
   const [availability, setAvailability] = useState('')
   const [sort, setSort] = useState('newest')
   const [categoryOptions, setCategoryOptions] = useState(categories)
-  const [areaOptions, setAreaOptions] = useState(areas)
   const [catalogError, setCatalogError] = useState('')
   const [workerList, setWorkerList] = useState([])
   const [featuredWorkers, setFeaturedWorkers] = useState([])
@@ -90,7 +92,6 @@ function App() {
             }
           }))
         }
-        if (locationResult.locations.length) setAreaOptions(locationResult.locations.map((item) => item.name))
       })
       .catch((error) => {
         if (active) setCatalogError(error.message)
@@ -100,7 +101,7 @@ function App() {
 
   useEffect(() => {
     setPage(1)
-  }, [search, selectedArea, selectedCategory, workerType, minWage, maxWage, availability, sort])
+  }, [search, selectedAreas, selectedCategory, workerType, minWage, maxWage, availability, sort])
 
   useEffect(() => {
     let active = true
@@ -109,7 +110,7 @@ function App() {
       setWorkerError('')
       const params = {
         search: search.trim(),
-        location: selectedArea,
+        location: selectedAreas.join(','),
         latitude: locationCoordinates?.latitude,
         longitude: locationCoordinates?.longitude,
         category: selectedCategory === 'সব' ? '' : selectedCategory,
@@ -123,7 +124,7 @@ function App() {
       }
       api.workers.list(params).then(async (result) => {
         // Older worker profiles may only have a text area, not GPS coordinates.
-        if (locationCoordinates && selectedArea && !result.workers.length) {
+        if (locationCoordinates && selectedAreas.length && !result.workers.length) {
           return api.workers.list({ ...params, latitude: undefined, longitude: undefined })
         }
         return result
@@ -147,7 +148,7 @@ function App() {
       active = false
       window.clearTimeout(timer)
     }
-  }, [search, selectedArea, locationCoordinates, selectedCategory, workerType, minWage, maxWage, availability, sort, page, reloadWorkers])
+  }, [search, selectedAreas, locationCoordinates, selectedCategory, workerType, minWage, maxWage, availability, sort, page, reloadWorkers])
 
   useEffect(() => {
     let active = true
@@ -213,17 +214,24 @@ function App() {
   }, [authMode])
 
   const searchByTypedLocation = async () => {
-    const query = selectedArea.trim()
     setLocationCoordinates(null)
-    setLocationMessage(query
-      ? { bn: `“${areaName(query, 'bn')}” এলাকার কর্মী দেখানো হচ্ছে।`, en: `Showing workers for “${areaName(query, 'en')}”.` }
+    setLocationMessage(selectedAreas.length
+      ? { bn: `“${selectedAreas.map((area) => areaName(area, 'bn')).join(', ')}” এলাকার কর্মী দেখানো হচ্ছে।`, en: `Showing workers for “${selectedAreas.map((area) => areaName(area, 'en')).join(', ')}”.` }
       : '')
     setPage(1)
   }
 
+  const toggleSelectedArea = (area) => {
+    setLocationCoordinates(null)
+    setLocationMessage('')
+    setSelectedAreas((previous) => previous.includes(area)
+      ? previous.filter((item) => item !== area)
+      : [...previous, area])
+  }
+
   const searchByCurrentLocation = () => {
     if (!navigator.geolocation) {
-      setLocationMessage({ bn: 'এই ব্রাউজারে অবস্থান শনাক্ত করা যায় না। এলাকার নাম লিখে খুঁজুন।', en: 'This browser does not support location detection. Enter an area name instead.' })
+      setLocationMessage({ bn: 'এই ব্রাউজারে অবস্থান শনাক্ত করা যায় না। তালিকা থেকে এলাকা বেছে খুঁজুন।', en: 'This browser does not support location detection. Choose an area from the list instead.' })
       return
     }
     setLocationBusy(true)
@@ -237,10 +245,10 @@ function App() {
       setLocationBusy(false)
     }, (error) => {
       const message = error.code === 1
-        ? { bn: 'অবস্থানের অনুমতি দেওয়া হয়নি। এলাকার নাম লিখে খুঁজুন।', en: 'Location permission was denied. Enter an area name to search.' }
+        ? { bn: 'অবস্থানের অনুমতি দেওয়া হয়নি। তালিকা থেকে এলাকা বেছে খুঁজুন।', en: 'Location permission was denied. Choose an area from the list to search.' }
         : error.code === 2
-          ? { bn: 'আপনার অবস্থান পাওয়া যাচ্ছে না। এলাকার নাম লিখে খুঁজুন।', en: 'Your location is unavailable. Try manual area search.' }
-          : { bn: 'অবস্থান পেতে দেরি হচ্ছে। আবার চেষ্টা করুন অথবা এলাকার নাম লিখে খুঁজুন।', en: 'Location request timed out. Try again or search manually.' }
+          ? { bn: 'আপনার অবস্থান পাওয়া যাচ্ছে না। তালিকা থেকে এলাকা বেছে খুঁজুন।', en: 'Your location is unavailable. Choose an area from the list.' }
+          : { bn: 'অবস্থান পেতে দেরি হচ্ছে। আবার চেষ্টা করুন অথবা তালিকা থেকে এলাকা বেছে খুঁজুন।', en: 'Location request timed out. Try again or search manually.' }
       setLocationMessage(message)
       setLocationBusy(false)
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 })
@@ -321,6 +329,7 @@ function App() {
 
   const submitAuth = async (event) => {
     event.preventDefault()
+    if (!isValidBdPhone(authForm.phone)) { setAuthError(t('invalidPhone')); return }
     setAuthBusy(true)
     setAuthError('')
     try {
@@ -530,23 +539,20 @@ function App() {
                       <label className="block text-[11px] font-bold text-slate-400">
                         {t('workArea')}
                       </label>
-                      <input
-                        list="shromik-location-options"
-                        value={selectedArea}
-                        onChange={(event) => { setSelectedArea(event.target.value); setLocationCoordinates(null); setLocationMessage('') }}
-                        onKeyDown={(event) => { if (event.key === 'Enter') searchByTypedLocation() }}
-                        placeholder={t('areaPlaceholder')}
-                        className="w-full bg-transparent text-sm font-semibold text-slate-700 outline-none placeholder:font-normal"
-                      />
-                      <datalist id="shromik-location-options">
-                        {[...new Set(areaOptions.map((area) => areaName(area, language)))].map((area) => <option key={area} value={area} />)}
-                      </datalist>
+                      <select
+                        value={selectedAreas[0] || ''}
+                        onChange={(event) => { setSelectedAreas(event.target.value ? [event.target.value] : []); setLocationCoordinates(null); setLocationMessage('') }}
+                        className="w-full bg-transparent text-sm font-semibold text-slate-700 outline-none"
+                      >
+                        <option value="">{t('allAreas')}</option>
+                        {AREAS.map((area) => <option key={area.bn} value={area.bn}>{language === 'bn' ? area.bn : area.en}</option>)}
+                      </select>
                     </div>
                   </div>
 
                   <button
                     onClick={async () => {
-                      if (selectedArea.trim()) await searchByTypedLocation()
+                      if (selectedAreas.length) await searchByTypedLocation()
                       document.getElementById('workers')?.scrollIntoView({ behavior: 'smooth' })
                     }}
                     className="rounded-xl bg-[#07865e] px-8 py-4 text-sm font-bold text-white transition hover:bg-[#066c4d]"
@@ -646,9 +652,9 @@ function App() {
               {categoryOptions.map((category) => (
                 <button
                   key={category.en}
-                  onClick={() => setSelectedCategory(category.name)}
+                  onClick={() => setSelectedCategory(category.en)}
                   className={`rounded-full px-4 py-2 text-xs font-bold ${
-                    selectedCategory === category.name
+                    selectedCategory === category.en
                       ? 'bg-emerald-100 text-emerald-800'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
@@ -663,14 +669,22 @@ function App() {
               <label className="text-sm font-bold text-slate-600">
                 {t('area')}
               </label>
-              <input
-                list="shromik-location-options"
-                value={selectedArea}
-                onChange={(event) => { setSelectedArea(event.target.value); setLocationCoordinates(null); setLocationMessage('') }}
-                onKeyDown={(event) => { if (event.key === 'Enter') searchByTypedLocation() }}
-                placeholder={t('areaPlaceholder')}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
-              />
+              <div className="flex flex-wrap gap-2">
+                {AREAS.map((area) => {
+                  const selected = selectedAreas.includes(area.bn)
+                  return (
+                    <button
+                      key={area.bn}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => toggleSelectedArea(area.bn)}
+                      className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${selected ? 'bg-[#07865e] text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                    >
+                      {language === 'bn' ? area.bn : area.en}
+                    </button>
+                  )
+                })}
+              </div>
               <button type="button" onClick={searchByTypedLocation} disabled={locationBusy} className="rounded-xl border border-emerald-200 px-4 py-2.5 text-xs font-bold text-[#07865e] disabled:opacity-50">
                 {t('findArea')}
               </button>
@@ -1051,14 +1065,15 @@ function App() {
                     <>
                       <label className="block text-sm font-semibold text-slate-700">
                         {t('agentArea')}
-                        <input
+                        <select
                           required
-                          maxLength={120}
                           value={authForm.area}
                           onChange={(event) => setAuthForm({ ...authForm, area: event.target.value })}
-                          placeholder={t('agentAreaPlaceholder')}
-                          className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3"
-                        />
+                          className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3"
+                        >
+                          <option value="">{t('selectArea')}</option>
+                          {AREAS.map((area) => <option key={area.bn} value={area.bn}>{language === 'bn' ? area.bn : area.en}</option>)}
+                        </select>
                       </label>
                       <label className="block text-sm font-semibold text-slate-700">
                         {t('organizationName')}
@@ -1083,17 +1098,7 @@ function App() {
                   )}
                 </>
               )}
-              <label className="block text-sm font-semibold text-slate-700">
-                {t('phone')}
-                <input
-                  required
-                  type="tel"
-                  autoComplete="tel"
-                  value={authForm.phone}
-                  onChange={(event) => setAuthForm({ ...authForm, phone: event.target.value })}
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3"
-                />
-              </label>
+              <PhoneField label={t('phone')} value={authForm.phone} onChange={(value) => setAuthForm({ ...authForm, phone: value })} help={t('phoneHelp')} required />
               <label className="block text-sm font-semibold text-slate-700">
                 {t('password')}
                 <input

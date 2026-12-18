@@ -48,12 +48,12 @@ test('public worker search returns only public profile fields and filters throug
   }, res)
 
   assert.equal(res.statusCode, 200)
-  assert.equal(pipeline[0].$match.category, 'Electrician')
-  const areaCondition = pipeline[0].$match.$and[0].$or
+  assert.match(pipeline[0].$match.$and[0].$or[0].category.$regex, /Electrician/)
+  const areaCondition = pipeline[0].$match.$and[1].$or
   assert.match(areaCondition[0].workingAreas.$elemMatch.$regex, /Agrabad/)
   assert.match(areaCondition[0].workingAreas.$elemMatch.$regex, /আগ্রাবাদ/)
   assert.equal(areaCondition[0].workingAreas.$elemMatch.$options, 'i')
-  assert.equal(areaCondition[1].canonicalArea, 'আগ্রাবাদ')
+  assert.deepEqual(areaCondition[1].canonicalArea, { $in: ['আগ্রাবাদ'] })
   assert.equal(pipeline[0].$match.availability, 'AVAILABLE')
   assert.equal(pipeline[0].$match.expectedWage.$gte, 500)
   assert.equal(pipeline[0].$match.expectedWage.$lte, 900)

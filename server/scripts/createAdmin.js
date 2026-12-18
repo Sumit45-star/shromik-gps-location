@@ -16,15 +16,16 @@ const mongoose = require('mongoose')
 const bcrypt = require('bcryptjs')
 const connectDB = require('../config/db')
 const User = require('../models/User')
+const { normalizeBdPhone } = require('../utils/phone')
 
 const main = async () => {
   const name = (process.env.ADMIN_NAME || '').trim()
-  const phone = (process.env.ADMIN_PHONE || '').trim()
+  const phone = normalizeBdPhone(process.env.ADMIN_PHONE || '')
   const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
   const password = process.env.ADMIN_PASSWORD || ''
 
   if (!name || name.length > 100) throw new Error('ADMIN_NAME is required (100 characters or fewer)')
-  if (!phone || phone.length > 32) throw new Error('ADMIN_PHONE is required (32 characters or fewer)')
+  if (!phone) throw new Error('ADMIN_PHONE must be a valid 11-digit Bangladesh mobile number (01XXXXXXXXX)')
   if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
     throw new Error('ADMIN_EMAIL must be a valid email address')
   }

@@ -40,14 +40,20 @@ const workerSchema = new mongoose.Schema(
       required: true,
       trim: true,
       maxlength: 80,
-      default: 'General',
+      default: 'General Laborer',
     },
     profession: {
       type: String,
       required: true,
       trim: true,
       maxlength: 120,
-      default: 'Worker',
+      default: 'General Laborer',
+    },
+    // All professions/services chosen from the canonical list; `profession`
+    // mirrors the first one for display and older clients/search.
+    professions: {
+      type: [String],
+      default: [],
     },
     skills: {
       type: [String],

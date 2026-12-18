@@ -4,8 +4,10 @@ const User = require('../models/User')
 const Worker = require('../models/Worker')
 const Review = require('../models/Review')
 const { matchArea, areaSpellings, parseAmount } = require('../utils/areas')
+const { normalizeProfession } = require('../utils/catalog')
+const { normalizeWorkerOptions } = require('../utils/workerFields')
 
-const publicWorkerFields = 'displayName category profession skills expectedWage workingAreas canonicalArea availability profileImage bio experienceYears isVerified ratingAverage reviewCount agent'
+const publicWorkerFields = 'displayName category profession professions skills expectedWage workingAreas canonicalArea availability profileImage bio experienceYears isVerified ratingAverage reviewCount agent'
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -70,7 +72,17 @@ const listWorkers = async (req, res) => {
   const filter = { isActive: true }
   const andConditions = []
   if (availability) filter.availability = availability
-  if (category) filter.category = category.trim()
+  if (category) {
+    // Match the canonical work type plus legacy spellings stored earlier.
+    const canonical = normalizeProfession(category)
+    const names = canonical ? [canonical, category.trim()] : [category.trim()]
+    const pattern = [...new Set(names)].map(escapeRegex).join('|')
+    andConditions.push({ $or: [
+      { category: { $regex: `^(${pattern})$`, $options: 'i' } },
+      { profession: { $regex: `^(${pattern})$`, $options: 'i' } },
+      { professions: { $elemMatch: { $regex: `^(${pattern})$`, $options: 'i' } } },
+    ] })
+  }
   if (agentManaged === 'true') filter.agent = { $ne: null }
   if (agentManaged === 'false') filter.agent = null
   if (Object.keys(wageFilter).length) filter.expectedWage = wageFilter
@@ -79,13 +91,17 @@ const listWorkers = async (req, res) => {
   // to the included area list, then match every spelling of that area plus
   // the canonical area stored on the worker.
   if (location && location.trim()) {
-    const matched = matchArea(location)
-    const spellings = matched ? areaSpellings(matched) : [location.trim()]
-    const pattern = spellings.map(escapeRegex).join('|')
+    // One area or several comma-separated canonical areas.
+    const requested = location.split(',').map((item) => item.trim()).filter(Boolean)
+    const matchedAreas = requested.map((item) => matchArea(item)).filter(Boolean)
+    const spellings = matchedAreas.length
+      ? matchedAreas.flatMap((matched) => areaSpellings(matched))
+      : requested
+    const pattern = [...new Set(spellings)].map(escapeRegex).join('|')
     andConditions.push({
       $or: [
         { workingAreas: { $elemMatch: { $regex: pattern, $options: 'i' } } },
-        ...(matched ? [{ canonicalArea: matched.bn }] : []),
+        ...(matchedAreas.length ? [{ canonicalArea: { $in: matchedAreas.map((matched) => matched.bn) } }] : []),
       ],
     })
   }
@@ -105,6 +121,7 @@ const listWorkers = async (req, res) => {
         { displayName: { $regex: pattern, $options: 'i' } },
         { category: { $regex: pattern, $options: 'i' } },
         { profession: { $regex: pattern, $options: 'i' } },
+        { professions: { $regex: pattern, $options: 'i' } },
         { skills: { $regex: pattern, $options: 'i' } },
         { workingAreas: { $elemMatch: { $regex: pattern, $options: 'i' } } },
         ...(searchArea ? [{ canonicalArea: searchArea.bn }] : []),
@@ -154,6 +171,7 @@ const listWorkers = async (req, res) => {
               $project: {
                 category: 1,
                 profession: 1,
+                professions: 1,
                 skills: 1,
                 expectedWage: 1,
                 workingAreas: 1,
@@ -219,6 +237,7 @@ const getWorker = async (req, res) => {
         hasAccount: Boolean(worker.user),
         category: worker.category,
         profession: worker.profession,
+        professions: worker.professions?.length ? worker.professions : [worker.profession].filter(Boolean),
         skills: worker.skills,
         expectedWage: worker.expectedWage,
         workingAreas: worker.workingAreas,
@@ -257,6 +276,7 @@ const saveMyProfile = async (req, res) => {
   const allowedFields = [
     'category',
     'profession',
+    'professions',
     'skills',
     'expectedWage',
     'workingAreas',
@@ -331,24 +351,11 @@ const saveMyProfile = async (req, res) => {
   }
   if (updates.address !== undefined) updates.address = updates.address.trim()
 
-  // Auto-match the typed address / working areas to the included area list
-  // (fuzzy: misspellings and Bangla/English variants still match) and store
-  // the canonical area. Matched working areas are stored under the
-  // canonical Bangla name so area search always finds this worker.
-  if (updates.workingAreas) {
-    updates.workingAreas = [...new Set(updates.workingAreas.map((item) => {
-      const matched = matchArea(item)
-      return matched ? matched.bn : item
-    }))]
-  }
-  const areaSource = [updates.address, ...(updates.workingAreas || [])].filter(Boolean).join(', ')
-  if (areaSource) {
-    const matched = matchArea(areaSource)
-    updates.canonicalArea = matched ? matched.bn : ''
-    if (matched && updates.workingAreas && !updates.workingAreas.includes(matched.bn)) {
-      updates.workingAreas = [...updates.workingAreas, matched.bn]
-    }
-  }
+  // Work type, professions/services, skills and working areas come only
+  // from the canonical lists; the free-text address is kept private and is
+  // never used for search matching.
+  const optionsError = normalizeWorkerOptions(updates)
+  if (optionsError) return res.status(400).json({ success: false, message: optionsError })
 
   // GPS consent: coordinates are only stored while sharing is enabled.
   const clearingLocation = Object.prototype.hasOwnProperty.call(req.body, 'locationPoint') &&

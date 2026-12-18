@@ -98,6 +98,16 @@ const suggestAreas = (input, limit = 5) =>
 const areaSpellings = (area) =>
   [...new Set([area.bn, area.en, ...area.aliases])].filter(Boolean)
 
+// Exact canonical area for a value chosen from the system list (Bangla,
+// English or a known alias spelling). Unlike matchArea this never guesses:
+// anything outside the list returns null so saves can reject it.
+const canonicalAreaName = (value) => {
+  const target = normalize(value)
+  if (!target) return null
+  const found = AREAS.find((area) => [area.bn, area.en, ...area.aliases].some((name) => normalize(name) === target))
+  return found ? found.bn : null
+}
+
 // Parse a money amount typed in search, e.g. "800", "৳৮০০", "1,000 taka".
 // Returns null when the text is not (only) an amount.
 const parseAmount = (input) => {
@@ -110,4 +120,4 @@ const parseAmount = (input) => {
   return Number.isFinite(amount) && amount >= 0 ? amount : null
 }
 
-export { AREAS, normalize, matchArea, suggestAreas, areaSpellings, parseAmount }
+export { AREAS, normalize, matchArea, suggestAreas, areaSpellings, parseAmount, canonicalAreaName }

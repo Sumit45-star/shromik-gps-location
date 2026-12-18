@@ -98,7 +98,7 @@ test('agent registration creates a pending profile; unapproved agent cannot add 
   const profile = await request('/api/agents/profile', { token: agentToken })
   assert.equal(profile.status, 200)
   assert.equal(profile.body.agent.isApproved, false)
-  assert.equal(profile.body.agent.area, 'Panchlaish')
+  assert.equal(profile.body.agent.area, 'পাঁচলাইশ')
 
   const denied = await request('/api/agents/workers', {
     method: 'POST',
@@ -146,10 +146,10 @@ test('approved agent adds a phoneless worker who is publicly searchable', { skip
     body: {
       displayName: 'Karim Offline',
       category: 'Plumbing',
-      profession: 'Plumber',
+      professions: ['Plumber', 'Electrician'],
       skills: ['Pipe fitting'],
       expectedWage: 900,
-      workingAreas: ['Pachlaish'],
+      workingAreas: ['Panchlaish', 'Agrabad'],
       address: 'House 5, Road 2, Panchlaishh',
       experienceYears: 7,
       availability: 'AVAILABLE',
@@ -169,7 +169,7 @@ test('approved agent adds a phoneless worker who is publicly searchable', { skip
   assert.equal(mine.body.workers[0].isActive, true)
   assert.equal(mine.body.workers[0].canonicalArea, 'পাঁচলাইশ')
 
-  for (const query of ['location=Panchlaish', 'search=Plumber', 'search=Karim']) {
+  for (const query of ['location=Panchlaish', 'location=Khulshi,Agrabad', 'search=Plumber', 'search=Electrician', 'search=Karim']) {
     const found = await request(`/api/workers?${query}`)
     assert.equal(found.status, 200)
     const match = found.body.workers.find((worker) => String(worker._id) === String(offlineWorkerId))

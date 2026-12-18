@@ -3,6 +3,23 @@
 UI/design was NOT changed. All fixes are functional and reuse the existing
 layout, colours and component styles.
 
+## Latest: option-based profiles + Bangladesh phone validation (2026-12-18)
+- Phone fields show a fixed +880 prefix and accept only the 11-digit local
+  mobile number (01XXXXXXXXX). The server validates and normalizes the same
+  way (+880/880 input is stored in the existing local form); foreign or
+  malformed numbers are rejected. No SMS/OTP verification.
+- Worker work type is a dropdown from the canonical profession list;
+  profession/services, skills and working areas are multi-select chips from
+  the same canonical lists (15 Chattogram areas). Nothing outside the lists
+  can be entered, and the server rejects non-list values. The detailed
+  address stays free text and private; search matching uses the chosen
+  canonical working areas only.
+- Customer area filter is multi-select chips from the canonical area list;
+  the hero search area is a canonical dropdown.
+- Agent add-worker and agent area use the same option controls/validation.
+- Existing profiles keep displaying/searching; known legacy spellings map
+  to canonical values when the profile is next saved.
+
 ## 1. GPS
 - Worker dashboard: "Turn on GPS sharing" asks for browser location
   permission and then shares the live location (updated while the dashboard

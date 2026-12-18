@@ -1,4 +1,5 @@
 import { matchArea } from './areas.js'
+import { SKILLS } from './catalog.js'
 
 export const categories = [
   { name: 'ইলেকট্রিশিয়ান', en: 'Electrician', icon: 'ϟ', color: 'bg-amber-50 text-amber-600' },
@@ -185,7 +186,10 @@ export const translations = {
     distance: 'আপনার কাছ থেকে',
     distanceUnit: 'কিমি',
     yearsExperience: 'বছরের অভিজ্ঞতা',
-    areaPlaceholder: 'এলাকার নাম লিখুন',
+    areaPlaceholder: 'তালিকা থেকে এলাকা বেছে নিন',
+    selectArea: 'তালিকা থেকে এলাকা বেছে নিন',
+    phoneHelp: 'শুধু বাংলাদেশের ১১ ডিজিটের মোবাইল নম্বর দিন।',
+    invalidPhone: 'সঠিক ১১ ডিজিটের বাংলাদেশি মোবাইল নম্বর দিন।',
     findArea: 'এলাকা খুঁজুন',
     useGps: 'জিপিএস ব্যবহার করুন',
     clearGps: 'জিপিএস বন্ধ করুন',
@@ -339,7 +343,10 @@ export const translations = {
     distance: 'Distance',
     distanceUnit: 'km',
     yearsExperience: 'years experience',
-    areaPlaceholder: 'Enter an area',
+    areaPlaceholder: 'Choose an area from the list',
+    selectArea: 'Choose an area from the list',
+    phoneHelp: 'Enter an 11-digit Bangladesh mobile number only.',
+    invalidPhone: 'Enter a valid 11-digit Bangladesh mobile number.',
     findArea: 'Find area',
     useGps: 'Use GPS',
     clearGps: 'Clear GPS',
@@ -409,6 +416,11 @@ const bengaliApiErrors = {
   'Worker consent is required': 'কর্মীর সম্মতি লাগবে। কর্মী রাজি হলে সম্মতির ঘরে টিক দিন।',
   'Worker name is required': 'কর্মীর নাম দিতে হবে।',
   'Contact phone must be 32 characters or fewer': 'যোগাযোগের ফোন নম্বরটি অনেক বড়।',
+  'Enter a valid 11-digit Bangladesh mobile number': 'সঠিক ১১ ডিজিটের বাংলাদেশি মোবাইল নম্বর দিন।',
+  'Work type must be chosen from the list': 'কাজের ধরন তালিকা থেকে বেছে নিন।',
+  'Professions must be chosen from the list': 'পেশা / সেবা তালিকা থেকে বেছে নিন।',
+  'Skills must be chosen from the list': 'দক্ষতা তালিকা থেকে বেছে নিন।',
+  'Working areas must be chosen from the list': 'কাজের এলাকা তালিকা থেকে বেছে নিন।',
   'Assigned worker not found': 'আপনার অধীন কর্মী পাওয়া যায়নি।',
   'Worker profile create failed': 'কর্মীর প্রোফাইল তৈরি করা যায়নি। আবার চেষ্টা করুন।',
   'Assigned worker update failed': 'কর্মীর তথ্য হালনাগাদ করা যায়নি। আবার চেষ্টা করুন।',
@@ -484,14 +496,7 @@ export const professionName = (value, language) => {
 // Known skill values (demo/seed skills and category names); free-typed
 // skills the worker wrote themselves are left exactly as entered.
 const skillPairs = [
-  ['ওয়্যারিং', 'Wiring'],
-  ['ফ্যান মেরামত', 'Fan repair'],
-  ['বাসা পরিষ্কার', 'Home cleaning'],
-  ['রান্নাঘর পরিষ্কার', 'Kitchen cleaning'],
-  ['পাইপ লাগানো', 'Pipe fitting'],
-  ['লিক মেরামত', 'Leak repair'],
-  ['পোশাক মেরামত', 'Clothing repair'],
-  ['পোশাক সেলাই', 'Custom sewing'],
+  ...SKILLS.map((skill) => [skill.bn, skill.en]),
   ['দ্রুত কাজ', 'work fast'],
 ]
 export const skillName = (value, language) => {

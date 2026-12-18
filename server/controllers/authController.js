@@ -3,6 +3,8 @@ const User = require('../models/User.js')
 const Agent = require('../models/Agent')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
+const { normalizeBdPhone } = require('../utils/phone')
+const { canonicalAreaName } = require('../utils/areas')
 
 const publicUser = (user) => ({
   id: user._id,
@@ -52,7 +54,7 @@ const register = async (req, res) => {
     // agent profile before they can add or manage workers.
     let agentProfile = null
     if (selectedRole === 'AGENT') {
-      if (typeof area !== 'string' || !area.trim() || area.trim().length > 120) {
+      if (typeof area !== 'string' || !canonicalAreaName(area)) {
         return res.status(400).json({
           success: false,
           message: 'Agent area is required',
@@ -69,14 +71,17 @@ const register = async (req, res) => {
         })
       }
       agentProfile = {
-        area: area.trim(),
+        area: canonicalAreaName(area),
         organizationName: (organizationName || '').trim(),
         address: (address || '').trim(),
       }
     }
 
     const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : ''
-    const normalizedPhone = phone.trim()
+    const normalizedPhone = normalizeBdPhone(phone)
+    if (!normalizedPhone) {
+      return res.status(400).json({ success: false, message: 'Enter a valid 11-digit Bangladesh mobile number' })
+    }
     if (
       normalizedEmail.length > 254 ||
       (normalizedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail))
@@ -180,7 +185,11 @@ const login = async (req, res) => {
       })
     }
 
-    const user = await User.findOne({ phone: phone.trim() }).select('+password')
+    // Accept the +880 form and normalize to the stored local form; fall
+    // back to the raw value so accounts created before validation existed
+    // can still log in with exactly what they registered with.
+    const normalizedPhone = normalizeBdPhone(phone)
+    const user = await User.findOne({ phone: normalizedPhone || phone.trim() }).select('+password')
 
     if (!user || !user.isActive) {
       return res.status(401).json({
@@ -244,12 +253,15 @@ const updateProfile = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Enter a valid email address' })
     }
   }
-  if (updates.phone !== undefined && updates.phone.trim().length > 32) {
-    return res.status(400).json({ success: false, message: 'Phone number is too long' })
+  if (updates.phone !== undefined) {
+    const normalizedPhone = normalizeBdPhone(updates.phone)
+    if (!normalizedPhone) {
+      return res.status(400).json({ success: false, message: 'Enter a valid 11-digit Bangladesh mobile number' })
+    }
+    updates.phone = normalizedPhone
   }
 
   if (updates.name) updates.name = updates.name.trim()
-  if (updates.phone) updates.phone = updates.phone.trim()
 
   const updateQuery = { $set: updates }
   if (updates.email === '') {

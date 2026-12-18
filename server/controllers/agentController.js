@@ -2,7 +2,9 @@
 const mongoose = require('mongoose')
 const Agent = require('../models/Agent')
 const Worker = require('../models/Worker')
-const { matchArea } = require('../utils/areas')
+const { canonicalAreaName } = require('../utils/areas')
+const { normalizeWorkerOptions } = require('../utils/workerFields')
+const { normalizeBdPhone } = require('../utils/phone')
 
 // Create Agent Profile
 const createAgentProfile = async (req, res) => {
@@ -11,8 +13,7 @@ const createAgentProfile = async (req, res) => {
 
     if (
       typeof area !== 'string' ||
-      !area.trim() ||
-      area.trim().length > 120 ||
+      !canonicalAreaName(area) ||
       typeof organizationName !== 'string' ||
       organizationName.length > 120 ||
       typeof address !== 'string' ||
@@ -43,7 +44,7 @@ const createAgentProfile = async (req, res) => {
     const agent = await Agent.create({
       user: req.user._id,
       organizationName: organizationName.trim(),
-      area: area.trim(),
+      area: canonicalAreaName(area),
       address: address.trim(),
     })
 
@@ -95,6 +96,7 @@ const AGENT_WORKER_FIELDS = [
   'contactPhone',
   'category',
   'profession',
+  'professions',
   'skills',
   'expectedWage',
   'workingAreas',
@@ -124,10 +126,16 @@ const validateAgentWorkerFields = (body, { requireName }) => {
     updates.displayName = updates.displayName.trim()
   }
   if (updates.contactPhone !== undefined) {
-    if (typeof updates.contactPhone !== 'string' || updates.contactPhone.trim().length > 32) {
-      return { error: 'Contact phone must be 32 characters or fewer' }
+    if (typeof updates.contactPhone !== 'string') {
+      return { error: 'Enter a valid 11-digit Bangladesh mobile number' }
     }
-    updates.contactPhone = updates.contactPhone.trim()
+    if (!updates.contactPhone.trim()) {
+      updates.contactPhone = ''
+    } else {
+      const normalized = normalizeBdPhone(updates.contactPhone)
+      if (!normalized) return { error: 'Enter a valid 11-digit Bangladesh mobile number' }
+      updates.contactPhone = normalized
+    }
   }
   for (const field of ['category', 'profession']) {
     if (updates[field] !== undefined && (typeof updates[field] !== 'string' || !updates[field].trim())) {
@@ -175,38 +183,20 @@ const validateAgentWorkerFields = (body, { requireName }) => {
       return { error: 'Profile image must be an HTTP(S) URL' }
     }
   }
+  const optionsError = normalizeWorkerOptions(updates)
+  if (optionsError) return { error: optionsError }
   return { updates }
 }
 
-// Same fuzzy canonical-area matching as the worker's own profile save:
-// typed address / working areas (Bangla, English or misspelled) resolve to
-// the included area list so area search always finds this worker.
-const applyCanonicalArea = (updates, existing = {}) => {
-  const workingAreas = updates.workingAreas !== undefined ? updates.workingAreas : existing.workingAreas || []
-  const address = updates.address !== undefined ? updates.address : existing.address || ''
-  if (updates.workingAreas !== undefined) {
-    updates.workingAreas = [...new Set(workingAreas.map((item) => {
-      const matched = matchArea(item)
-      return matched ? matched.bn : item
-    }))]
-  }
-  const areaSource = [address, ...(updates.workingAreas || workingAreas)].filter(Boolean).join(', ')
-  if (areaSource) {
-    const matched = matchArea(areaSource)
-    updates.canonicalArea = matched ? matched.bn : ''
-    if (matched && updates.workingAreas && !updates.workingAreas.includes(matched.bn)) {
-      updates.workingAreas = [...updates.workingAreas, matched.bn]
-    }
-  }
-  return updates
-}
+// Same canonical option validation as the worker's own profile save.
+const applyCanonicalArea = (updates) => updates
 
 const getAssignedWorkers = async (req, res) => {
   try {
     const agent = await approvedAgentFor(req.user._id)
     if (!agent) return res.status(403).json({ success: false, message: 'Approved active agent profile required' })
     const workers = await Worker.find({ agent: agent._id })
-      .select('displayName contactPhone category profession skills expectedWage workingAreas address canonicalArea experienceYears bio availability profileImage isActive isVerified ratingAverage reviewCount user agentConsent')
+      .select('displayName contactPhone category profession professions skills expectedWage workingAreas address canonicalArea experienceYears bio availability profileImage isActive isVerified ratingAverage reviewCount user agentConsent')
       .populate('user', 'name phone')
       .sort({ createdAt: -1 })
       .limit(100)
@@ -232,8 +222,9 @@ const createAssignedWorker = async (req, res) => {
     const worker = await Worker.create({
       agent: agent._id,
       agentConsent: true,
-      category: 'General',
-      profession: 'Worker',
+      category: 'General Laborer',
+      profession: 'General Laborer',
+      professions: ['General Laborer'],
       expectedWage: 0,
       availability: 'AVAILABLE',
       experienceYears: 0,
