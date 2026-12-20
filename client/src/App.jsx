@@ -524,12 +524,20 @@ function App() {
 
         {/* Hero Section */}
         <section className="relative overflow-hidden bg-[#075b43]">
-          <div className="pointer-events-none absolute -right-24 -top-32 h-[450px] w-[450px] rounded-full border-[75px] border-emerald-300/10" />
-          <div className="pointer-events-none absolute -bottom-60 -left-20 h-[500px] w-[500px] rounded-full border-[80px] border-emerald-300/10" />
+          {/* Chattogram aerial photo as hero background at 50% opacity */}
+          <img
+            src="/images/chattogram-hero.png"
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            fetchPriority="high"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-50"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#04382a]/60 via-[#075b43]/25 to-transparent" />
 
-          <div className="relative mx-auto grid max-w-[1440px] items-center gap-8 px-4 py-10 sm:px-5 md:gap-10 md:py-24 lg:grid-cols-[1.2fr_0.8fr] lg:px-8">
+          <div className="relative mx-auto max-w-[1440px] px-4 py-10 sm:px-5 md:py-24 lg:px-8">
 
-            <div>
+            <div className="max-w-3xl">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-white/10 px-4 py-2 text-xs font-semibold text-emerald-100">
                 <span className="h-2 w-2 rounded-full bg-lime-300" />
                 {t('platformTag')}
@@ -602,26 +610,9 @@ function App() {
                 <span>✓ {t('directContact')}</span>
                 <span>✓ {t('agentSupport')}</span>
               </div>
-            </div>
-
-            <div className="relative block">
-              <div className="rounded-[32px] border border-white/15 bg-white/10 p-3 sm:p-5 backdrop-blur-sm">
-                <img
-                  src="/images/chattogram-hero.png"
-                  alt={t('heroImageAlt')}
-                  loading="eager"
-                  fetchPriority="high"
-                  className="h-[230px] w-full rounded-[24px] object-cover object-center sm:h-[300px] lg:h-[350px]"
-                />
-                <div className="mt-4 rounded-2xl bg-white p-4">
-                  <p className="text-xs font-semibold text-slate-400">
-                    {t('trustedPlatform')}
-                  </p>
-                  <p className="mt-1 text-lg font-extrabold text-[#07865e]">
-                    {t('brandName')}, {t('chattogram')}
-                  </p>
-                </div>
-              </div>
+              <p className="mt-4 text-xs font-semibold text-emerald-100/85">
+                {t('trustedPlatform')} — {t('brandName')}, {t('chattogram')}
+              </p>
             </div>
 
           </div>
