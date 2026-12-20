@@ -533,26 +533,26 @@ function App() {
             fetchPriority="high"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-50"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#04382a]/60 via-[#075b43]/25 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#04382a]/55 via-[#075b43]/30 to-[#04382a]/55" />
 
           <div className="relative mx-auto max-w-[1440px] px-4 py-10 sm:px-5 md:py-24 lg:px-8">
 
-            <div className="max-w-3xl">
+            <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-white/10 px-4 py-2 text-xs font-semibold text-emerald-100">
                 <span className="h-2 w-2 rounded-full bg-lime-300" />
                 {t('platformTag')}
               </div>
 
-              <h2 className="max-w-3xl text-[32px] font-extrabold leading-[1.3] tracking-tight text-white sm:text-4xl sm:leading-[1.35] md:text-5xl lg:text-[58px]">
+              <h2 className="mx-auto max-w-3xl text-[32px] font-extrabold leading-[1.3] tracking-tight text-white sm:text-4xl sm:leading-[1.35] md:text-5xl lg:text-[58px]">
                 {t('heroTitle')}
               </h2>
 
-              <p className="mt-4 max-w-xl text-base leading-7 text-emerald-100/85 sm:mt-6 sm:leading-8 md:text-lg">
+              <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-emerald-100/85 sm:mt-6 sm:leading-8 md:text-lg">
                 {t('heroDescription')}
               </p>
 
               {/* Search Box */}
-              <div className="mt-7 rounded-2xl bg-white p-2 shadow-2xl sm:mt-9">
+              <div className="mt-7 w-full max-w-3xl rounded-2xl bg-white p-2 text-left shadow-2xl sm:mt-9">
                 <div className="grid gap-2 md:grid-cols-[1fr_0.8fr_auto]">
 
                   <div className="flex items-center gap-3 rounded-xl px-4 py-3">
@@ -598,19 +598,19 @@ function App() {
                   </button>
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
+              <div className="mt-3 flex w-full flex-wrap items-center justify-center gap-3">
                 <button type="button" onClick={searchByCurrentLocation} disabled={locationBusy} className="w-full rounded-lg border border-white/35 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-60 sm:w-auto sm:py-2">
                   {locationBusy ? t('pleaseWait') : t('useCurrentLocation')}
                 </button>
                 {locationMessage && <span role="status" className="text-xs text-emerald-50">{typeof locationMessage === 'string' ? locationMessage : locationMessage[language]}</span>}
               </div>
 
-              <div className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-xs font-medium text-emerald-100">
+              <div className="mt-7 flex flex-wrap justify-center gap-x-7 gap-y-3 text-xs font-medium text-emerald-100">
                 <span>✓ {t('easySearch')}</span>
                 <span>✓ {t('directContact')}</span>
                 <span>✓ {t('agentSupport')}</span>
               </div>
-              <p className="mt-4 text-xs font-semibold text-emerald-100/85">
+              <p className="mt-4 text-center text-xs font-semibold text-emerald-100/85">
                 {t('trustedPlatform')} — {t('brandName')}, {t('chattogram')}
               </p>
             </div>
