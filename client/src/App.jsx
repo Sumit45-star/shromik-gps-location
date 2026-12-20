@@ -666,7 +666,7 @@ function App() {
             </div>
 
             {/* Category Filters */}
-            <div className="mb-6 flex flex-wrap gap-2">
+            <div className="chip-strip mb-6 flex flex-wrap gap-2">
               <button
                 onClick={() => setSelectedCategory('সব')}
                 className={`rounded-full px-4 py-2 text-xs font-bold ${
@@ -698,7 +698,7 @@ function App() {
               <label className="text-sm font-bold text-slate-600">
                 {t('area')}
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="chip-strip flex flex-wrap gap-2">
                 {AREAS.map((area) => {
                   const selected = selectedAreas.includes(area.bn)
                   return (
@@ -813,37 +813,37 @@ function App() {
                 {t('loading')}
               </div>
             ) : workerList.length > 0 ? (
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="worker-grid grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {workerList.map((worker) => (
                   <article
                     key={worker.id || worker._id}
-                    className="group rounded-2xl border border-slate-200 bg-white p-4 transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl sm:p-5"
+                    className="worker-card group rounded-2xl border border-slate-200 bg-white p-4 transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl sm:p-5"
                   >
-                    <div className="flex items-start gap-4">
+                    <div className="worker-card-head flex items-start gap-4">
                       {worker.profileImage ? (
                         <img
                           src={worker.profileImage}
                           alt={worker.name}
-                          className="h-[68px] w-[68px] shrink-0 rounded-2xl border border-slate-100 object-cover"
+                          className="worker-avatar h-[68px] w-[68px] shrink-0 rounded-2xl border border-slate-100 object-cover"
                         />
                       ) : (
-                        <div aria-hidden="true" className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-2xl font-bold text-emerald-700">
+                        <div aria-hidden="true" className="worker-avatar flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-2xl font-bold text-emerald-700">
                           {worker.name?.trim().charAt(0) || 'শ'}
                         </div>
                       )}
 
-                      <div className="min-w-0 flex-1">
+                      <div className="worker-meta min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-extrabold text-slate-900">
+                          <h3 className="worker-name font-extrabold text-slate-900">
                             {worker.name}
                           </h3>
                         </div>
 
-                        <p className="mt-1 text-sm font-semibold text-[#07865e]">
+                        <p className="worker-profession mt-1 text-sm font-semibold text-[#07865e]">
                           {professionName(worker.profession, language)}
                         </p>
 
-                        <p className="mt-2 text-xs text-slate-500">
+                        <p className="worker-area mt-2 text-xs text-slate-500">
                           ⌖ {worker.workingAreas?.[0] ? `${areaName(worker.workingAreas[0], language)} · ` : ''}{t('chattogram')}
                         </p>
                         {Number.isFinite(worker.distanceMeters) && <p className="mt-1 text-xs font-semibold text-[#07865e]">{t('distance')}: {formatNumber((worker.distanceMeters / 1000).toFixed(1), language)} {t('distanceUnit')}</p>}
@@ -851,10 +851,10 @@ function App() {
                       </div>
                     </div>
 
-                    {worker.bio && <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{worker.bio}</p>}
-                    {worker.skills?.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{worker.skills.slice(0, 3).map(skill => <span key={skill} className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">{skillName(skill, language)}</span>)}</div>}
+                    {worker.bio && <p className="worker-bio mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{worker.bio}</p>}
+                    {worker.skills?.length > 0 && <div className="worker-skills mt-3 flex flex-wrap gap-1.5">{worker.skills.slice(0, 3).map(skill => <span key={skill} className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">{skillName(skill, language)}</span>)}</div>}
 
-                    <div className="my-4 flex flex-wrap items-center justify-between gap-2 border-y border-slate-100 py-3">
+                    <div className="worker-card-mid my-4 flex flex-wrap items-center justify-between gap-2 border-y border-slate-100 py-3">
                       {!worker.isAgentManaged ? (
                         <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
                           {t('directWorker')}
@@ -870,7 +870,7 @@ function App() {
                           <>
                             <span className="text-amber-400">★</span>{' '}
                             {formatNumber(Number(worker.ratingAverage).toFixed(1), language)}
-                            <span className="ml-1 text-xs font-normal text-slate-400">
+                            <span className="worker-rating-count ml-1 text-xs font-normal text-slate-400">
                               ({formatNumber(worker.reviewCount, language)} {t('completedJobs')})
                             </span>
                           </>
@@ -880,17 +880,17 @@ function App() {
 
                     <button
                       onClick={() => openReviews(worker)}
-                      className="mb-4 text-xs font-bold text-[#07865e] hover:underline"
+                      className="worker-reviews-link mb-4 text-xs font-bold text-[#07865e] hover:underline"
                     >
                       {t('seeReviews')}
                     </button>
 
-                    <div className="flex items-end justify-between gap-3">
-                      <div>
-                        <p className="text-xs text-slate-400">
+                    <div className="worker-card-foot flex items-end justify-between gap-3">
+                      <div className="worker-wage">
+                        <p className="worker-wage-label text-xs text-slate-400">
                           {t('dailyWage')}
                         </p>
-                        <p className="mt-1 text-xl font-bold text-slate-900">
+                        <p className="worker-wage-amount mt-1 text-xl font-bold text-slate-900">
                           ৳ {formatNumber(worker.expectedWage, language)}
                           <span className="ml-1 text-sm font-normal text-slate-500">
                             {t('perDay')}
@@ -900,7 +900,7 @@ function App() {
 
                       <button
                         onClick={() => openBooking(worker)}
-                        className="shrink-0 rounded-xl bg-[#07865e] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#066c4d] sm:px-5"
+                        className="worker-hire shrink-0 rounded-xl bg-[#07865e] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#066c4d] sm:px-5"
                       >
                         {t('hire')}
                       </button>
@@ -955,38 +955,39 @@ function App() {
             <button onClick={() => document.getElementById('workers')?.scrollIntoView({ behavior: 'smooth' })} className="text-sm font-bold text-[#07865e] hover:underline">{t('browseAllWorkers')}</button>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="worker-grid featured-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {(featuredWorkers.length ? featuredWorkers : demoWorkers).map((worker, index) => (
-              <article key={worker.id || worker._id} className="overflow-hidden rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-[#07865e] hover:shadow-lg">
-                <div className="flex items-center gap-4">
+              <article key={worker.id || worker._id} className="worker-card featured-card overflow-hidden rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-[#07865e] hover:shadow-lg">
+                <div className="worker-card-head flex items-center gap-4">
                   <img
                     src={worker.profileImage || (index % 2 === 0 ? '/images/demo-worker-male.webp' : '/images/demo-worker-female.webp')}
                     alt={t('workerPhotoAlt')}
-                    className="h-[76px] w-[76px] shrink-0 rounded-2xl border-[3px] border-[#07865e] bg-white object-cover p-0.5"
+                    className="worker-avatar h-[76px] w-[76px] shrink-0 rounded-2xl border-[3px] border-[#07865e] bg-white object-cover p-0.5"
                     loading="lazy"
                   />
-                  <div className="min-w-0">
-                    <h3 className="truncate font-extrabold text-slate-900">{worker.name}</h3>
-                    <p className="mt-1 text-sm font-semibold text-[#07865e]">{professionName(worker.profession, language)}</p>
-                    <p className="mt-1 text-xs text-slate-500">{worker.workingAreas?.[0] ? areaName(worker.workingAreas[0], language) : t('chattogram')}</p>
+                  <div className="worker-meta min-w-0">
+                    <h3 className="worker-name truncate font-extrabold text-slate-900">{worker.name}</h3>
+                    <p className="worker-profession mt-1 text-sm font-semibold text-[#07865e]">{professionName(worker.profession, language)}</p>
+                    <p className="worker-area mt-1 text-xs text-slate-500">{worker.workingAreas?.[0] ? areaName(worker.workingAreas[0], language) : t('chattogram')}</p>
                   </div>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-1.5">
+                <div className="worker-skills mt-4 flex flex-wrap gap-1.5">
                   {(worker.skills?.length ? worker.skills.slice(0, 2) : [worker.category || 'General']).map((skill) => <span key={skill} className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">{skillName(skill, language)}</span>)}
                 </div>
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                <div className="worker-card-foot mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
                   <span className="text-xs text-slate-500">{formatNumber(worker.experienceYears || 0, language)} {t('yearsExperience')}</span>
-                  <span className="text-sm font-extrabold text-slate-900">৳{formatNumber(worker.expectedWage || 0, language)}<span className="ml-1 text-[10px] font-medium text-slate-400">{t('perDay')}</span></span>
+                  <span className="worker-wage-amount text-sm font-extrabold text-slate-900">৳{formatNumber(worker.expectedWage || 0, language)}<span className="ml-1 text-[10px] font-medium text-slate-400">{t('perDay')}</span></span>
                 </div>
                 {Number.isFinite(worker.distanceMeters) && <p className="mt-3 text-xs font-semibold text-[#07865e]">{t('distance')}: {formatNumber((worker.distanceMeters / 1000).toFixed(1), language)} {t('distanceUnit')}</p>}
-                {worker.isDemo && <p className="mt-3 text-[10px] font-bold tracking-wide text-amber-600">{t('demoProfileLabel')}</p>}
+                {worker.isDemo && <p className="worker-demo-label mt-3 text-[10px] font-bold tracking-wide text-amber-600">{t('demoProfileLabel')}</p>}
+                {!worker.isDemo && <button onClick={() => openBooking(worker)} className="worker-hire mt-3 w-full rounded-xl bg-[#07865e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#066c4d] sm:hidden">{t('hire')}</button>}
               </article>
             ))}
           </div>
 
           <div className="mt-10 sm:mt-16">
             <div className="mb-7"><p className="mb-2 text-xs font-bold uppercase tracking-[2px] text-[#07865e]">{t('reviewsEyebrow')}</p><h2 className="text-2xl font-extrabold text-slate-900 md:text-3xl">{t('customerReviews')}</h2><p className="mt-2 text-sm text-slate-500">{t('customerReviewsDescription')}</p></div>
-            <div className="grid gap-4 md:grid-cols-3">{(featuredReviews.length ? featuredReviews.slice(0, 3) : (language === 'bn' ? [
+            <div className="review-strip grid gap-4 md:grid-cols-3">{(featuredReviews.length ? featuredReviews.slice(0, 3) : (language === 'bn' ? [
               { _id: 'demo-review-1', customer: { name: 'রহিম আহমেদ' }, rating: 5, comment: 'খুব ভালো সেবা পেয়েছি। কর্মী পেশাদার ছিলেন এবং সময়মতো কাজ শেষ করেছেন।', worker: { profession: 'ইলেকট্রিশিয়ান' } },
               { _id: 'demo-review-2', customer: { name: 'নুসরাত জাহান' }, rating: 5, comment: 'খুব সহায়ক ও নির্ভরযোগ্য সেবা। সব মিলিয়ে আমি সন্তুষ্ট।', worker: { profession: 'প্লাম্বার' } },
               { _id: 'demo-review-3', customer: { name: 'তানভীর হাসান' }, rating: 5, comment: 'যোগাযোগ ও কাজের মান দুটোই ভালো। আমি এই সেবার সুপারিশ করব।', worker: { profession: 'পরিচ্ছন্নতাকর্মী' } },
