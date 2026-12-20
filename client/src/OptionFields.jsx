@@ -17,7 +17,7 @@ export const PhoneField = ({ label, value, onChange, required = false, help = ''
         placeholder="01XXXXXXXXX"
         value={localPhoneInput(value)}
         onChange={(event) => onChange(localPhoneInput(event.target.value))}
-        className="w-full px-3 py-2.5 text-sm outline-none"
+        className="min-w-0 w-full px-3 py-2.5 text-sm outline-none"
       />
     </span>
     {help && <span className="mt-1 block text-xs text-slate-400">{help}</span>}
@@ -44,7 +44,7 @@ export const ChipMultiSelect = ({ label, options, value, onChange, language, hel
               type="button"
               aria-pressed={selected}
               onClick={() => toggle(option.value)}
-              className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${selected ? 'bg-[#07865e] text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+              className={`rounded-full px-3.5 py-2.5 text-xs font-bold transition sm:py-2 ${selected ? 'bg-[#07865e] text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
             >
               {language === 'bn' ? option.bn : option.en}
             </button>

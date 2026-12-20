@@ -44,6 +44,8 @@ export const translations = {
   bn: {
     documentTitle: 'শ্রমিক | কর্মী খুঁজুন',
     home: 'হোম',
+    menu: 'মেনু',
+    closeMenu: 'মেনু বন্ধ করুন',
     services: 'সেবাসমূহ',
     findWorkers: 'কর্মী খুঁজুন',
     about: 'আমাদের সম্পর্কে',
@@ -201,6 +203,8 @@ export const translations = {
   en: {
     documentTitle: 'Shromik | Find a worker',
     home: 'Home',
+    menu: 'Menu',
+    closeMenu: 'Close menu',
     services: 'Services',
     findWorkers: 'Find workers',
     about: 'About us',

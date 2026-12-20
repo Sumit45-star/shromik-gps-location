@@ -28,8 +28,8 @@ export default function InfoPage({ page, onClose }) {
   const update = (event) => setForm((old) => ({ ...old, [event.target.name]: event.target.value }))
   const bn = language === 'bn'
   return (
-    <div className="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="info-page-title">
-      <section className="mx-auto my-8 w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl md:p-9">
+    <div className="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/50 p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="info-page-title">
+      <section className="mx-auto my-4 w-full max-w-2xl rounded-3xl bg-white p-5 shadow-2xl sm:my-8 sm:p-6 md:p-9">
         <div className="mb-6 flex items-start justify-between gap-4">
           <h2 id="info-page-title" className="text-2xl font-extrabold text-slate-900">{data[0]}</h2>
           <button type="button" onClick={onClose} aria-label={bn ? 'বন্ধ করুন' : 'Close'} className="rounded-xl px-3 py-1 text-2xl text-slate-500 hover:bg-slate-100">×</button>

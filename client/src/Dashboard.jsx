@@ -195,9 +195,9 @@ const copy = {
 }
 
 const Panel = ({ title, children, action }) => (
-  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+  <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:p-6">
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-lg font-extrabold text-slate-900">{title}</h2>{action}
+      <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">{title}</h2>{action}
     </div>
     {children}
   </section>
@@ -222,9 +222,9 @@ const resizeProfileImage = (file) => new Promise((resolve, reject) => {
 })
 
 const Metric = ({ label, value, note }) => (
-  <div className="rounded-2xl border border-slate-200 bg-white p-5">
-    <p className="text-sm font-semibold text-slate-500">{label}</p>
-    <p className="mt-2 text-3xl font-extrabold text-[#07865e]">{value}</p>
+  <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5">
+    <p className="text-xs font-semibold text-slate-500 sm:text-sm">{label}</p>
+    <p className="mt-2 text-2xl font-extrabold text-[#07865e] sm:text-3xl">{value}</p>
     {note && <p className="mt-1 text-xs text-slate-400">{note}</p>}
   </div>
 )
@@ -525,16 +525,16 @@ export default function Dashboard({ user, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#f7f9f8]">
-      <div className="mx-auto max-w-[1440px] px-5 py-7 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-5 sm:py-7 lg:px-8">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold tracking-[2px] text-[#07865e]">{c.platform}</p>
-            <h1 className="mt-2 text-2xl font-extrabold text-slate-900 md:text-3xl">{title}{!isAdmin && unreadMessages > 0 && <span className="ml-3 align-middle rounded-full bg-[#07865e] px-2.5 py-1 text-xs font-bold text-white">{formatNumber(unreadMessages, language)}</span>}</h1>
+            <h1 className="mt-2 text-xl font-extrabold text-slate-900 sm:text-2xl md:text-3xl">{title}{!isAdmin && unreadMessages > 0 && <span className="ml-3 align-middle rounded-full bg-[#07865e] px-2.5 py-1 text-xs font-bold text-white">{formatNumber(unreadMessages, language)}</span>}</h1>
             <p className="mt-1 text-sm text-slate-500">{c.welcome}, {user?.name || c.user}</p>
           </div>
-          <div className="flex gap-2">
-            <button onClick={load} disabled={loading} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50">{c.refresh}</button>
-            <button onClick={onClose} className="rounded-xl bg-[#07865e] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#066c4d]">{c.backHome}</button>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={load} disabled={loading} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50 sm:px-4">{c.refresh}</button>
+            <button onClick={onClose} className="rounded-xl bg-[#07865e] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#066c4d] sm:px-5">{c.backHome}</button>
           </div>
         </header>
 
@@ -542,7 +542,7 @@ export default function Dashboard({ user, onClose }) {
         {notice && <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
         {loading ? <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center text-sm text-slate-500">{c.loading}</div> : <>
           {isAdmin ? <>
-            <div className="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="mb-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
               <Metric label={c.totalUsers} value={formatNumber(stats?.users ?? 0, language)} />
               <Metric label={c.workers} value={formatNumber(stats?.workers ?? 0, language)} />
               <Metric label={c.bookings} value={formatNumber(stats?.bookings ?? 0, language)} />
@@ -572,7 +572,7 @@ export default function Dashboard({ user, onClose }) {
               <Panel title={c.userManagement}>
                 <div className="space-y-3">
                   {users.map(item => <div key={item._id} className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                    <div><p className="font-bold text-slate-800">{item.name}</p><p className="text-xs text-slate-500">{item.email || item.phone} · {roleName(item.role, language)}</p></div>
+                    <div><p className="font-bold text-slate-800">{item.name}</p><p className="break-all text-xs text-slate-500">{item.email || item.phone} · {roleName(item.role, language)}</p></div>
                     <button disabled={busyId === item._id || item.role === 'ADMIN'} onClick={() => runAction(item._id, () => api.admin.updateUserStatus(item._id, { isActive: !item.isActive }), item.isActive ? c.userDeactivated : c.userActivated)} className={`rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50 ${item.isActive ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{item.isActive ? c.deactivate : c.activate}</button>
                   </div>)}
                   {!users.length && <p className="text-sm text-slate-500">{c.noUsers}</p>}
@@ -632,7 +632,7 @@ export default function Dashboard({ user, onClose }) {
               </Panel>
             </div>
           </> : <>
-            <div className="mb-7 grid gap-4 sm:grid-cols-3">
+            <div className="mb-7 grid grid-cols-3 gap-3 sm:gap-4">
               <Metric label={c.totalBookings} value={formatNumber(bookings.length, language)} />
               <Metric label={c.pendingRequests} value={formatNumber(pendingCount, language)} />
               <Metric label={c.completedJobs} value={formatNumber(customerCount, language)} />
@@ -645,7 +645,7 @@ export default function Dashboard({ user, onClose }) {
                       <OptionSelect label={c.agentArea} options={areaOptions} value={agentProfileForm.area} onChange={(value) => changeAgentProfileField('area', value)} language={language} placeholder={c.selectOption} required />
                       <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.organizationName}</span><input maxLength="120" value={agentProfileForm.organizationName} onChange={event => changeAgentProfileField('organizationName', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
                       <label className="block md:col-span-2"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.agentAddress}</span><input maxLength="300" value={agentProfileForm.address} onChange={event => changeAgentProfileField('address', event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
-                      <div className="md:col-span-2"><button type="submit" className="rounded-xl bg-[#07865e] px-5 py-3 text-sm font-bold text-white hover:bg-[#066c4d]">{c.createAgentProfile}</button></div>
+                      <div className="md:col-span-2"><button type="submit" className="w-full rounded-xl bg-[#07865e] px-5 py-3 text-sm font-bold text-white hover:bg-[#066c4d] sm:w-auto">{c.createAgentProfile}</button></div>
                     </form>
                   ) : (
                     <div>
@@ -681,7 +681,7 @@ export default function Dashboard({ user, onClose }) {
                         <span>{c.consentLabel}</span>
                       </label>
                       <div className="flex justify-end border-t border-slate-100 pt-4">
-                        <button type="submit" disabled={addingWorker} className="rounded-xl bg-[#07865e] px-5 py-3 text-sm font-bold text-white hover:bg-[#066c4d] disabled:opacity-50">{addingWorker ? c.addingWorker : c.addWorker}</button>
+                        <button type="submit" disabled={addingWorker} className="w-full rounded-xl bg-[#07865e] px-5 py-3 text-sm font-bold text-white hover:bg-[#066c4d] disabled:opacity-50 sm:w-auto">{addingWorker ? c.addingWorker : c.addWorker}</button>
                       </div>
                     </form>
                   </Panel>
@@ -727,7 +727,7 @@ export default function Dashboard({ user, onClose }) {
                         <p className="text-sm font-bold text-slate-800">{c.gpsTitle}</p>
                         <p className="mt-1 text-xs text-slate-500">{gpsSharing || workerCoordinates ? c.gpsOnHelp : c.gpsOffHelp}</p>
                       </div>
-                      <button type="button" onClick={captureWorkerLocation} disabled={gpsBusy} className="rounded-lg bg-[#07865e] px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{gpsBusy ? c.gpsDetecting : gpsSharing ? c.gpsUpdate : c.gpsTurnOn}</button>
+                      <button type="button" onClick={captureWorkerLocation} disabled={gpsBusy} className="w-full rounded-lg bg-[#07865e] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50 sm:w-auto sm:py-2">{gpsBusy ? c.gpsDetecting : gpsSharing ? c.gpsUpdate : c.gpsTurnOn}</button>
                     </div>
                     {(gpsSharing || workerCoordinates) && <button type="button" onClick={turnOffGpsSharing} className="mt-2 text-xs font-semibold text-red-600">{c.gpsTurnOff}</button>}
                     {workerProfile?.locationUpdatedAt && <p className="mt-1 text-xs text-slate-400">{c.gpsLastUpdate}: {dateTimeText(workerProfile.locationUpdatedAt)}</p>}
@@ -751,7 +751,7 @@ export default function Dashboard({ user, onClose }) {
                   <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">{c.aboutYou}</span><textarea rows="3" maxLength="600" value={profileForm.bio} onChange={event => changeProfileField('bio', event.target.value)} placeholder={c.aboutPlaceholder} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                     <p className="text-xs text-slate-500">{c.privacyNote}</p>
-                    <button type="submit" disabled={profileSaving} className="rounded-xl bg-[#07865e] px-5 py-3 text-sm font-bold text-white hover:bg-[#066c4d] disabled:opacity-50">{profileSaving ? c.saving : c.saveProfile}</button>
+                    <button type="submit" disabled={profileSaving} className="w-full rounded-xl bg-[#07865e] px-5 py-3 text-sm font-bold text-white hover:bg-[#066c4d] disabled:opacity-50 sm:w-auto">{profileSaving ? c.saving : c.saveProfile}</button>
                   </div>
                 </form>
               </Panel>
@@ -768,7 +768,7 @@ export default function Dashboard({ user, onClose }) {
                   const canAgentRespond = isAgent && ['PENDING', 'WORKER_CONTACTED'].includes(booking.status)
                   const canAgentProgress = isAgent && ['ACCEPTED', 'IN_PROGRESS'].includes(booking.status)
                   const canCancel = role === 'CUSTOMER' && ['PENDING', 'WORKER_CONTACTED', 'ACCEPTED'].includes(booking.status)
-                  return <article key={booking._id} className="rounded-xl border border-slate-200 p-4">
+                  return <article key={booking._id} className="rounded-xl border border-slate-200 p-3.5 sm:p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div><p className="font-bold text-slate-900">{isWorker ? booking.customer?.name || c.customer : booking.worker?.user?.name || booking.worker?.displayName || professionName(booking.worker?.profession, language) || c.worker}</p><p className="mt-1 text-sm text-slate-500">{professionName(booking.worker?.profession, language) || ''} · {booking.hiringMethod === 'AGENT_ASSISTED' ? c.agentAssisted : c.directHiring}</p><p className="mt-1 text-xs text-slate-400">{dateText(booking.createdAt)}</p></div>
                       <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">{statusText(booking.status)}</span>
@@ -783,7 +783,7 @@ export default function Dashboard({ user, onClose }) {
                           <select aria-label={c.rating} value={reviewDrafts[booking._id]?.rating || 5} onChange={event => setReviewDrafts(previous => ({ ...previous, [booking._id]: { ...previous[booking._id], rating: Number(event.target.value) } }))} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
                             {[5, 4, 3, 2, 1].map(value => <option key={value} value={value}>{formatNumber(value, language)} {value > 1 ? c.stars : c.star}</option>)}
                           </select>
-                          <input aria-label={c.reviewComment} value={reviewDrafts[booking._id]?.comment || ''} onChange={event => setReviewDrafts(previous => ({ ...previous, [booking._id]: { ...previous[booking._id], comment: event.target.value } }))} placeholder={c.reviewPlaceholder} maxLength={1000} className="min-w-[220px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" />
+                          <input aria-label={c.reviewComment} value={reviewDrafts[booking._id]?.comment || ''} onChange={event => setReviewDrafts(previous => ({ ...previous, [booking._id]: { ...previous[booking._id], comment: event.target.value } }))} placeholder={c.reviewPlaceholder} maxLength={1000} className="w-full min-w-0 flex-1 basis-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm sm:w-auto sm:min-w-[220px] sm:basis-auto sm:py-2" />
                           <button disabled={busyId === booking._id} onClick={() => submitCustomerReview(booking)} className="rounded-lg bg-[#07865e] px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{c.submitReview}</button>
                         </div>
                       </div>

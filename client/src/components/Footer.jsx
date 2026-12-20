@@ -15,7 +15,7 @@ export default function Footer({ onNavigate }) {
     { id: 'contact', label: bn ? 'যোগাযোগ' : 'Contact Us' },
   ]
   return (
-    <footer className="bg-[#075b43] px-5 pb-6 pt-12 text-white lg:px-8">
+    <footer className="bg-[#075b43] px-4 pb-6 pt-10 text-white sm:px-5 sm:pt-12 lg:px-8">
       <div className="mx-auto grid max-w-[1440px] gap-9 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <h2 className="text-2xl font-extrabold">{bn ? 'শ্রমিক' : 'Shromik'}<span className="text-emerald-300">.</span></h2>
@@ -23,11 +23,11 @@ export default function Footer({ onNavigate }) {
         </div>
         <div>
           <h3 className="font-bold">{bn ? 'দ্রুত লিংক' : 'Quick Links'}</h3>
-          <ul className="mt-4 space-y-3 text-sm text-emerald-50/80">{links.map((item) => <li key={item.id}><button type="button" onClick={() => onNavigate(item.id)} className="hover:text-white">{item.label}</button></li>)}</ul>
+          <ul className="mt-4 space-y-3 text-sm text-emerald-50/80">{links.map((item) => <li key={item.id}><button type="button" onClick={() => onNavigate(item.id)} className="inline-block py-1 hover:text-white">{item.label}</button></li>)}</ul>
         </div>
         <div>
           <h3 className="font-bold">{bn ? 'নীতি ও সহায়তা' : 'Policies & Support'}</h3>
-          <ul className="mt-4 space-y-3 text-sm text-emerald-50/80">{support.map((item) => <li key={item.id}><button type="button" onClick={() => onNavigate(item.id)} className="hover:text-white">{item.label}</button></li>)}</ul>
+          <ul className="mt-4 space-y-3 text-sm text-emerald-50/80">{support.map((item) => <li key={item.id}><button type="button" onClick={() => onNavigate(item.id)} className="inline-block py-1 hover:text-white">{item.label}</button></li>)}</ul>
         </div>
         <div>
           <h3 className="font-bold">{bn ? 'যোগাযোগ' : 'Contact'}</h3>

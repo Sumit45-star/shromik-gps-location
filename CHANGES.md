@@ -3,7 +3,22 @@
 UI/design was NOT changed. All fixes are functional and reuse the existing
 layout, colours and component styles.
 
-## Latest: in-app messaging (2026-12-18)
+## Latest: mobile responsive view (2026-12-20)
+- Desktop layout/design unchanged; all changes apply below the existing
+  sm/md/lg breakpoints and reuse the current styles and colours.
+- Header: hamburger menu on mobile (nav links, login, my bookings, logout);
+  logged-in header no longer overflows the phone width, which previously
+  widened the whole page and cut off the dashboard on the right.
+- Hero/search, worker/featured/review cards, filters and chips stack and
+  wrap at phone width; wage/availability/sort controls go full width.
+- Dashboard (customer/worker/agent/admin): metric cards in 2-3 columns,
+  panels/forms full width, submit buttons full width, long emails wrap.
+- Chat: conversation list scrolls above the thread, bubbles and send box
+  fit a 375px screen. Modals fit small screens with dvh height.
+- Form text is 16px on mobile so phone browsers do not auto-zoom on focus;
+  horizontal overflow is clipped.
+
+## In-app messaging (2026-12-18)
 - A chat thread opens as soon as a booking is sent — customer <-> worker
   for direct bookings, customer <-> agent (labelled "on behalf of the
   worker") for agent-assisted bookings, so phoneless workers are reached

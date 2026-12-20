@@ -12,7 +12,7 @@ const copy = {
   bn: {
     title: 'বার্তা',
     empty: 'এখনো কোনো কথোপকথন নেই। বুকিং পাঠালেই এখানে কথা বলা যাবে।',
-    choose: 'বাম দিক থেকে একটি কথোপকথন বেছে নিন।',
+    choose: 'তালিকা থেকে একটি কথোপকথন বেছে নিন।',
     placeholder: 'বার্তা লিখুন…',
     send: 'পাঠান',
     sending: 'পাঠানো হচ্ছে…',
@@ -209,7 +209,7 @@ export default function ChatPanel({ user, onUnreadChange }) {
     })
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-extrabold text-slate-900">{c.title}</h2>
         {conversations.some((item) => item.unreadCount > 0) && (
@@ -224,17 +224,17 @@ export default function ChatPanel({ user, onUnreadChange }) {
       ) : !conversations.length ? (
         <p className="py-8 text-center text-sm text-slate-500">{c.empty}</p>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
-          <div className="space-y-2">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-[320px_1fr]">
+          <div className="max-h-64 space-y-2 overflow-y-auto lg:max-h-none lg:overflow-visible">
             {conversations.map((item) => (
               <button
                 key={item.bookingId}
                 type="button"
                 onClick={() => openThread(item.bookingId)}
-                className={`w-full rounded-xl border p-3 text-left ${item.bookingId === selectedId ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-200'}`}
+                className={`w-full min-w-0 rounded-xl border p-3 text-left ${item.bookingId === selectedId ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-200'}`}
               >
                 <span className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-slate-800">{item.counterpart?.name || item.workerName}</span>
+                  <span className="min-w-0 truncate font-bold text-slate-800">{item.counterpart?.name || item.workerName}</span>
                   {item.unreadCount > 0 && (
                     <span className="rounded-full bg-[#07865e] px-2 py-0.5 text-xs font-bold text-white">
                       {formatNumber(item.unreadCount, language)}
@@ -256,7 +256,7 @@ export default function ChatPanel({ user, onUnreadChange }) {
               </button>
             ))}
           </div>
-          <div className="flex min-h-[320px] flex-col rounded-xl border border-slate-200">
+          <div className="flex min-h-[280px] min-w-0 flex-col rounded-xl border border-slate-200 lg:min-h-[320px]">
             {!selected ? (
               <p className="flex flex-1 items-center justify-center p-6 text-center text-sm text-slate-500">{c.choose}</p>
             ) : (
@@ -275,14 +275,14 @@ export default function ChatPanel({ user, onUnreadChange }) {
                     </p>
                   )}
                 </div>
-                <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" style={{ maxHeight: '420px' }}>
+                <div className="max-h-[320px] flex-1 space-y-3 overflow-y-auto px-3 py-4 sm:px-4 lg:max-h-[420px]">
                   {messages.map((message) => message.type === 'SYSTEM' ? (
-                    <p key={message.id} className="mx-auto w-fit rounded-full bg-slate-100 px-3 py-1 text-center text-xs font-semibold text-slate-600">
+                    <p key={message.id} className="mx-auto w-fit max-w-full rounded-full bg-slate-100 px-3 py-1 text-center text-xs font-semibold text-slate-600">
                       {c.system[message.systemKey] || ''}
                     </p>
                   ) : (
                     <div key={message.id} className={`flex ${message.senderId === myId ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm ${message.senderId === myId ? 'bg-[#07865e] text-white' : 'bg-slate-100 text-slate-800'}`}>
+                      <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm sm:max-w-[80%] ${message.senderId === myId ? 'bg-[#07865e] text-white' : 'bg-slate-100 text-slate-800'}`}>
                         <p className="whitespace-pre-wrap break-words">{message.body}</p>
                         <p className={`mt-1 text-right text-[11px] ${message.senderId === myId ? 'text-emerald-100' : 'text-slate-400'}`}>
                           {timeText(message.createdAt)}
@@ -292,7 +292,7 @@ export default function ChatPanel({ user, onUnreadChange }) {
                   ))}
                   <div ref={threadEndRef} />
                 </div>
-                <form onSubmit={send} className="flex gap-2 border-t border-slate-100 p-3">
+                <form onSubmit={send} className="flex gap-2 border-t border-slate-100 p-2.5 sm:p-3">
                   <input
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
@@ -303,7 +303,7 @@ export default function ChatPanel({ user, onUnreadChange }) {
                   <button
                     type="submit"
                     disabled={sending || !draft.trim()}
-                    className="rounded-xl bg-[#07865e] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#066c4d] disabled:opacity-50"
+                    className="shrink-0 rounded-xl bg-[#07865e] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#066c4d] disabled:opacity-50 sm:px-5"
                   >
                     {sending ? c.sending : c.send}
                   </button>

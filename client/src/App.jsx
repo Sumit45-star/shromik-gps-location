@@ -69,6 +69,7 @@ function App() {
   const [bookingMessage, setBookingMessage] = useState('')
   const [bookingBusy, setBookingBusy] = useState(false)
   const [notice, setNotice] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
   const { user, loading: authLoading, error: sessionError, login, register, logout } = useAuth()
   const { language, setLanguage, t } = useLanguage()
 
@@ -409,17 +410,17 @@ function App() {
 
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-3.5 lg:px-8">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5 lg:px-8">
 
-          <a href="/" className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#07865e] text-2xl font-bold text-white shadow-lg">
+          <a href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#07865e] text-2xl font-bold text-white shadow-lg sm:h-12 sm:w-12">
               {t('logoLetter')}
             </div>
-            <div>
-              <h1 className="text-xl font-extrabold text-slate-900">
+            <div className="hidden min-[360px]:block">
+              <h1 className="whitespace-nowrap text-lg font-extrabold text-slate-900 sm:text-xl">
                 {t('brandName')}<span className="text-[#07865e]">.</span>
               </h1>
-              <p className="text-[10px] font-bold tracking-[2px] text-slate-400">
+              <p className="hidden whitespace-nowrap text-[10px] font-bold tracking-[2px] text-slate-400 sm:block">
                 {t('brandTagline')}
               </p>
             </div>
@@ -432,14 +433,14 @@ function App() {
             <a href="#about" className="hover:text-[#07865e]">{t('about')}</a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <label className="sr-only" htmlFor="language-select">{t('language')}</label>
             <select
               id="language-select"
               aria-label={t('language')}
               value={language}
               onChange={(event) => setLanguage(event.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-bold text-slate-700"
+              className="max-w-[80px] rounded-xl min-[420px]:max-w-[92px] border border-slate-200 bg-white px-1.5 py-2 text-xs font-bold text-slate-700 sm:max-w-none sm:px-2"
             >
               <option value="bn">বাংলা</option>
               <option value="en">English</option>
@@ -450,21 +451,21 @@ function App() {
                   type="button"
                   onClick={() => setDashboardOpen(true)}
                   title={t('openDashboard')}
-                  className="max-w-32 truncate rounded-xl px-3 py-2.5 text-sm font-bold text-[#07865e] hover:bg-emerald-50"
+                  className="max-w-20 truncate rounded-xl px-2 py-2.5 text-sm font-bold text-[#07865e] hover:bg-emerald-50 min-[420px]:max-w-28 sm:max-w-32 sm:px-3"
                 >
                   {user.name}
                 </button>
                 {['CUSTOMER', 'WORKER', 'AGENT'].includes(user.role) && (
                   <button
                     onClick={openBookingHistory}
-                    className="rounded-xl px-3 py-2.5 text-sm font-bold text-[#07865e] hover:bg-emerald-50"
+                    className="hidden rounded-xl px-3 py-2.5 text-sm font-bold text-[#07865e] hover:bg-emerald-50 sm:block"
                   >
                     {t('myBookings')}
                   </button>
                 )}
                 <button
                   onClick={() => logout().catch((error) => setNotice(error.message))}
-                  className="rounded-xl px-3 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100"
+                  className="hidden rounded-xl px-3 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100 sm:block"
                 >
                   {t('logout')}
                 </button>
@@ -481,14 +482,42 @@ function App() {
                 </button>
                 <button
                   onClick={() => { setAuthError(''); setAuthMode('register') }}
-                  className="rounded-xl bg-[#07865e] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#066c4d]"
+                  className="rounded-xl bg-[#07865e] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#066c4d] sm:px-4"
                 >
                   {t('register')}
                 </button>
               </>
             )}
+            <button
+              type="button"
+              aria-label={menuOpen ? t('closeMenu') : t('menu')}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((value) => !value)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-xl font-bold text-slate-700 hover:bg-slate-100 lg:hidden"
+            >
+              {menuOpen ? '×' : '☰'}
+            </button>
           </div>
         </div>
+        {menuOpen && (
+          <nav className="border-t border-slate-100 bg-white px-4 py-3 lg:hidden">
+            <div className="flex flex-col text-sm font-semibold text-slate-700">
+              <a href="#" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-3 text-[#07865e] hover:bg-emerald-50">{t('home')}</a>
+              <a href="#services" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-3 hover:bg-emerald-50">{t('services')}</a>
+              <a href="#workers" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-3 hover:bg-emerald-50">{t('findWorkers')}</a>
+              <a href="#about" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-3 hover:bg-emerald-50">{t('about')}</a>
+              {!user && !authLoading && (
+                <button type="button" onClick={() => { setMenuOpen(false); setAuthError(''); setAuthMode('login') }} className="rounded-lg px-3 py-3 text-left hover:bg-emerald-50 sm:hidden">{t('login')}</button>
+              )}
+              {user && ['CUSTOMER', 'WORKER', 'AGENT'].includes(user.role) && (
+                <button type="button" onClick={() => { setMenuOpen(false); openBookingHistory() }} className="rounded-lg px-3 py-3 text-left hover:bg-emerald-50 sm:hidden">{t('myBookings')}</button>
+              )}
+              {user && (
+                <button type="button" onClick={() => { setMenuOpen(false); logout().catch((error) => setNotice(error.message)) }} className="rounded-lg px-3 py-3 text-left hover:bg-emerald-50 sm:hidden">{t('logout')}</button>
+              )}
+            </div>
+          </nav>
+        )}
       </header>
 
       <main>
@@ -498,7 +527,7 @@ function App() {
           <div className="pointer-events-none absolute -right-24 -top-32 h-[450px] w-[450px] rounded-full border-[75px] border-emerald-300/10" />
           <div className="pointer-events-none absolute -bottom-60 -left-20 h-[500px] w-[500px] rounded-full border-[80px] border-emerald-300/10" />
 
-          <div className="relative mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-16 md:py-24 lg:grid-cols-[1.2fr_0.8fr] lg:px-8">
+          <div className="relative mx-auto grid max-w-[1440px] items-center gap-8 px-4 py-10 sm:px-5 md:gap-10 md:py-24 lg:grid-cols-[1.2fr_0.8fr] lg:px-8">
 
             <div>
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-white/10 px-4 py-2 text-xs font-semibold text-emerald-100">
@@ -506,16 +535,16 @@ function App() {
                 {t('platformTag')}
               </div>
 
-              <h2 className="max-w-3xl text-4xl font-extrabold leading-[1.35] tracking-tight text-white md:text-5xl lg:text-[58px]">
+              <h2 className="max-w-3xl text-[32px] font-extrabold leading-[1.3] tracking-tight text-white sm:text-4xl sm:leading-[1.35] md:text-5xl lg:text-[58px]">
                 {t('heroTitle')}
               </h2>
 
-              <p className="mt-6 max-w-xl text-base leading-8 text-emerald-100/85 md:text-lg">
+              <p className="mt-4 max-w-xl text-base leading-7 text-emerald-100/85 sm:mt-6 sm:leading-8 md:text-lg">
                 {t('heroDescription')}
               </p>
 
               {/* Search Box */}
-              <div className="mt-9 rounded-2xl bg-white p-2 shadow-2xl">
+              <div className="mt-7 rounded-2xl bg-white p-2 shadow-2xl sm:mt-9">
                 <div className="grid gap-2 md:grid-cols-[1fr_0.8fr_auto]">
 
                   <div className="flex items-center gap-3 rounded-xl px-4 py-3">
@@ -562,7 +591,7 @@ function App() {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <button type="button" onClick={searchByCurrentLocation} disabled={locationBusy} className="rounded-lg border border-white/35 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-60">
+                <button type="button" onClick={searchByCurrentLocation} disabled={locationBusy} className="w-full rounded-lg border border-white/35 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-60 sm:w-auto sm:py-2">
                   {locationBusy ? t('pleaseWait') : t('useCurrentLocation')}
                 </button>
                 {locationMessage && <span role="status" className="text-xs text-emerald-50">{typeof locationMessage === 'string' ? locationMessage : locationMessage[language]}</span>}
@@ -599,8 +628,8 @@ function App() {
         </section>
 
         {/* Workers */}
-        <section id="workers" className="border-y border-slate-100 bg-white py-16">
-          <div className="mx-auto max-w-[1440px] px-5 lg:px-8">
+        <section id="workers" className="border-y border-slate-100 bg-white py-10 sm:py-16">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-5 lg:px-8">
 
             <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <div>
@@ -706,32 +735,32 @@ function App() {
             </div>
 
             <div className="mb-6 flex flex-wrap items-end gap-3">
-              <label className="text-xs font-bold text-slate-600">
+              <label className="min-w-[130px] flex-1 text-xs font-bold text-slate-600 sm:flex-none">
                 {t('minWage')}
                 <input
                   type="number"
                   min="0"
                   value={minWage}
                   onChange={(event) => setMinWage(event.target.value)}
-                  className="mt-1 block w-36 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                  className="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm sm:w-36 sm:py-2"
                 />
               </label>
-              <label className="text-xs font-bold text-slate-600">
+              <label className="min-w-[130px] flex-1 text-xs font-bold text-slate-600 sm:flex-none">
                 {t('maxWage')}
                 <input
                   type="number"
                   min="0"
                   value={maxWage}
                   onChange={(event) => setMaxWage(event.target.value)}
-                  className="mt-1 block w-36 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                  className="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm sm:w-36 sm:py-2"
                 />
               </label>
-              <label className="text-xs font-bold text-slate-600">
+              <label className="min-w-[130px] flex-1 text-xs font-bold text-slate-600 sm:flex-none">
                 {t('availability')}
                 <select
                   value={availability}
                   onChange={(event) => setAvailability(event.target.value)}
-                  className="mt-1 block rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                  className="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm sm:w-auto sm:py-2"
                 >
                   <option value="">{t('allAvailability')}</option>
                   <option value="AVAILABLE">{t('available')}</option>
@@ -739,12 +768,12 @@ function App() {
                   <option value="UNAVAILABLE">{t('unavailable')}</option>
                 </select>
               </label>
-              <label className="text-xs font-bold text-slate-600">
+              <label className="min-w-[130px] flex-1 text-xs font-bold text-slate-600 sm:flex-none">
                 {t('sortBy')}
                 <select
                   value={sort}
                   onChange={(event) => setSort(event.target.value)}
-                  className="mt-1 block rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                  className="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm sm:w-auto sm:py-2"
                 >
                   <option value="newest">{t('newest')}</option>
                   <option value="wage-asc">{t('wageAscending')}</option>
@@ -788,17 +817,17 @@ function App() {
                 {workerList.map((worker) => (
                   <article
                     key={worker.id || worker._id}
-                    className="group rounded-2xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl"
+                    className="group rounded-2xl border border-slate-200 bg-white p-4 transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl sm:p-5"
                   >
                     <div className="flex items-start gap-4">
                       {worker.profileImage ? (
                         <img
                           src={worker.profileImage}
                           alt={worker.name}
-                          className="h-[68px] w-[68px] rounded-2xl border border-slate-100 object-cover"
+                          className="h-[68px] w-[68px] shrink-0 rounded-2xl border border-slate-100 object-cover"
                         />
                       ) : (
-                        <div aria-hidden="true" className="flex h-[68px] w-[68px] items-center justify-center rounded-2xl bg-emerald-50 text-2xl font-bold text-emerald-700">
+                        <div aria-hidden="true" className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-2xl font-bold text-emerald-700">
                           {worker.name?.trim().charAt(0) || 'শ'}
                         </div>
                       )}
@@ -871,7 +900,7 @@ function App() {
 
                       <button
                         onClick={() => openBooking(worker)}
-                        className="rounded-xl bg-[#07865e] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#066c4d]"
+                        className="shrink-0 rounded-xl bg-[#07865e] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#066c4d] sm:px-5"
                       >
                         {t('hire')}
                       </button>
@@ -916,7 +945,7 @@ function App() {
         </section>
 
         {/* Featured Workers + Customer Reviews: after Available Workers */}
-        <section id="services" className="mx-auto max-w-[1440px] px-5 py-12 lg:px-8">
+        <section id="services" className="mx-auto max-w-[1440px] px-4 py-10 sm:px-5 sm:py-12 lg:px-8">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="mb-2 text-xs font-bold uppercase tracking-[2px] text-[#07865e]">{t('featuredEyebrow')}</p>
@@ -955,7 +984,7 @@ function App() {
             ))}
           </div>
 
-          <div className="mt-16">
+          <div className="mt-10 sm:mt-16">
             <div className="mb-7"><p className="mb-2 text-xs font-bold uppercase tracking-[2px] text-[#07865e]">{t('reviewsEyebrow')}</p><h2 className="text-2xl font-extrabold text-slate-900 md:text-3xl">{t('customerReviews')}</h2><p className="mt-2 text-sm text-slate-500">{t('customerReviewsDescription')}</p></div>
             <div className="grid gap-4 md:grid-cols-3">{(featuredReviews.length ? featuredReviews.slice(0, 3) : (language === 'bn' ? [
               { _id: 'demo-review-1', customer: { name: 'রহিম আহমেদ' }, rating: 5, comment: 'খুব ভালো সেবা পেয়েছি। কর্মী পেশাদার ছিলেন এবং সময়মতো কাজ শেষ করেছেন।', worker: { profession: 'ইলেকট্রিশিয়ান' } },
@@ -971,8 +1000,8 @@ function App() {
         </section>
 
         {/* About */}
-        <section id="about" className="mx-auto max-w-[1440px] px-5 py-16 lg:px-8">
-          <div className="rounded-3xl bg-[#eaf6f0] px-6 py-12 text-center md:px-12">
+        <section id="about" className="mx-auto max-w-[1440px] px-4 py-10 sm:px-5 sm:py-16 lg:px-8">
+          <div className="rounded-3xl bg-[#eaf6f0] px-5 py-8 text-center sm:px-6 sm:py-12 md:px-12">
             <p className="text-xs font-bold uppercase tracking-[2px] text-[#07865e]">
               {t('about')}
             </p>
@@ -1004,17 +1033,17 @@ function App() {
       {activeInfoPage && <InfoPage page={activeInfoPage} onClose={() => setActiveInfoPage('')} />}
 
       {notice && (
-        <div role="status" className="fixed bottom-5 right-5 z-[70] flex max-w-sm items-center gap-4 rounded-xl bg-slate-900 px-5 py-4 text-sm font-semibold text-white shadow-xl">
+        <div role="status" className="fixed bottom-4 left-4 right-4 z-[70] flex items-center gap-4 rounded-xl bg-slate-900 px-5 py-4 text-sm font-semibold text-white shadow-xl sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-sm">
           <span>{translateError(notice, language)}</span>
           <button aria-label={t('cancel')} onClick={() => setNotice('')} className="text-lg">×</button>
         </div>
       )}
 
       {authMode && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4" onMouseDown={(event) => {
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-3 sm:p-4" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setAuthMode('')
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="auth-title" className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl md:p-8">
+          <section role="dialog" aria-modal="true" aria-labelledby="auth-title" className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6 md:p-8">
             <div className="mb-6 flex items-start justify-between gap-4">
               <div>
                 <h2 id="auth-title" className="text-2xl font-extrabold text-slate-900">
@@ -1129,10 +1158,10 @@ function App() {
       )}
 
       {selectedWorker && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4" onMouseDown={(event) => {
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-3 sm:p-4" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setSelectedWorker(null)
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="booking-title" className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl md:p-8">
+          <section role="dialog" aria-modal="true" aria-labelledby="booking-title" className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6 md:p-8">
             <div className="mb-6 flex items-start justify-between gap-4">
               <div>
                 <h2 id="booking-title" className="text-2xl font-extrabold text-slate-900">{t('bookingTitle')}</h2>
@@ -1186,10 +1215,10 @@ function App() {
       )}
 
       {reviewTarget && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4" onMouseDown={(event) => {
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-3 sm:p-4" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setReviewTarget(null)
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="reviews-title" className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl md:p-8">
+          <section role="dialog" aria-modal="true" aria-labelledby="reviews-title" className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6 md:p-8">
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
                 <h2 id="reviews-title" className="text-xl font-extrabold text-slate-900">{t('reviewsTitle')}</h2>
@@ -1221,10 +1250,10 @@ function App() {
       )}
 
       {historyOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4" onMouseDown={(event) => {
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-3 sm:p-4" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setHistoryOpen(false)
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="history-title" className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl md:p-8">
+          <section role="dialog" aria-modal="true" aria-labelledby="history-title" className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6 md:p-8">
             <div className="mb-5 flex items-start justify-between gap-4">
               <h2 id="history-title" className="text-xl font-extrabold text-slate-900">{t('bookingHistory')}</h2>
               <button type="button" aria-label={t('cancel')} onClick={() => setHistoryOpen(false)} className="rounded-lg px-2 text-2xl text-slate-400 hover:bg-slate-100">×</button>

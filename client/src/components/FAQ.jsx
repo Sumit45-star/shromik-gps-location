@@ -35,7 +35,7 @@ export default function FAQ() {
   const [openIndex, setOpenIndex] = useState(0)
   const copy = content[language] || content.bn
   return (
-    <section id="faq" className="bg-white px-5 py-16 lg:px-8">
+    <section id="faq" className="bg-white px-4 py-10 sm:px-5 sm:py-16 lg:px-8">
       <div className="mx-auto max-w-4xl">
         <div className="mb-8 text-center">
           <p className="text-xs font-bold uppercase tracking-[2px] text-[#07865e]">{copy.eyebrow}</p>
